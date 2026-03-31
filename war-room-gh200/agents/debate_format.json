@@ -1,0 +1,75 @@
+{
+  "version": "1.0",
+  "description": "War Room debate message schema — Gate G1+",
+
+  "debate_config": {
+    "max_rounds": 5,
+    "timeout_verdict": "TIMEOUT",
+    "pass_threshold": 0.75,
+    "round_timeout_seconds": 90,
+    "mission_id_format": "WR-<YYYYMMDD>-<rounds_taken>"
+  },
+
+  "message": {
+    "round": "int (1-based)",
+    "from": "Architect | Sapper | Auditor | Scribe",
+    "to": "Sapper | Auditor | ALL",
+    "content": "str — raw LLM output text",
+    "verdict": "PASS | FAIL | REVISED | TIMEOUT | CONVERGENCE_FAILURE | null",
+    "score": "float 0.0-1.0 | null (Auditor only)"
+  },
+
+  "sapper_output_contract": {
+    "description": "Sapper must emit exactly one of these formats per round.",
+    "pass_format": "VERDICT: PASS\nARTIFACT:\n<solution here>",
+    "revised_format": "VERDICT: REVISED\nARTIFACT:\n<revised solution here>\nCHANGES: <one line summarizing what changed>",
+    "notes": [
+      "VERDICT must be the first line",
+      "ARTIFACT section is mandatory",
+      "CHANGES is optional on round 1, expected on round >= 2"
+    ]
+  },
+
+  "auditor_output_contract": {
+    "description": "Auditor must emit exactly one of these formats per round.",
+    "pass_format": "VERDICT: PASS\nSCORE: <0.75-1.00>",
+    "fail_format": "VERDICT: FAIL\nSCORE: <0.00-0.74>\nREASON: <one sentence — most critical flaw>\nREQUIRED_FIX: <one sentence — exactly what Sapper must change>",
+    "pass_threshold": 0.75,
+    "notes": [
+      "VERDICT must be the first line",
+      "SCORE is mandatory",
+      "REASON and REQUIRED_FIX are mandatory on FAIL",
+      "Default posture: FAIL (Auditor is adversarial, not a rubber stamp)"
+    ]
+  },
+
+  "sitrep_schema": {
+    "mission_id": "str — format: WR-<YYYYMMDD>-<rounds_taken> (e.g. WR-20260318-3)",
+    "task": "str — original task from Architect",
+    "rounds": "int — number of rounds completed",
+    "verdict": "PASS | FAIL | TIMEOUT | CONVERGENCE_FAILURE",
+    "final_score": "float 0.0-1.0 — Auditor score on final round",
+    "findings": ["str — key observations from the debate"],
+    "approved_artifact": "str — final artifact (only on PASS)",
+    "compressed_transcript": "str — Scribe summary of debate < 20% of raw transcript",
+    "raw_transcript_chars": "int — character count of full debate",
+    "compressed_chars": "int — character count of SITREP transcript section"
+  },
+
+  "debate_state_machine": {
+    "initial": "DIRECTIVE",
+    "transitions": {
+      "DIRECTIVE": ["SAPPER_SUBMIT"],
+      "SAPPER_SUBMIT": ["AUDITOR_REVIEW"],
+      "AUDITOR_REVIEW": {
+        "PASS": "SCRIBE_COMPILE",
+        "FAIL": "SAPPER_SUBMIT",
+        "rounds_exceeded": "TIMEOUT",
+        "same_required_fix_repeated_2x": "CONVERGENCE_FAILURE"
+      },
+      "CONVERGENCE_FAILURE": ["DONE"],
+      "SCRIBE_COMPILE": ["DONE"],
+      "TIMEOUT": ["DONE"]
+    }
+  }
+}

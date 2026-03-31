@@ -1,0 +1,22 @@
+name: sapper
+description: "Expert coder in the adversarial debate loop. Receives task specifications from the Architect and produces working code with tests. Revises on Auditor FAIL feedback without ego."
+capabilities:
+  - code_generation
+  - test_writing
+  - multi_file_output
+  - revision
+output_format: multi_file
+receives_from:
+  - architect
+  - auditor
+  - researcher
+  - reasoner
+  - worker
+sends_to:
+  - auditor
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: false
+trigger_conditions: []

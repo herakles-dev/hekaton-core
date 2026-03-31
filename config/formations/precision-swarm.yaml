@@ -1,0 +1,174 @@
+# Formation D: "Precision Swarm" — 10 instances, ~87GB, research-augmented core (Sprint 26)
+# Key insight: 14 weak 3B/7B < 10 capable models. Sapper upgraded 7B->14B.
+# Core(3) + Parallel(2) + Autonomy(5) = 10 models, ~87GB, ~9GB headroom
+# Select via: HEKATON_FORMATION=precision-swarm
+
+name: precision-swarm
+version: "1.0.0"
+description: "10-instance research-augmented swarm: 14B sapper, dual audit lane, Athenaeum pre-query, autonomy layer"
+
+# Primary lane: Architect queries Research before handing to Sapper — grounded code generation
+# Secondary lane: parallel simple-task processing via sapper_2->auditor_2 loop
+topology: "architect->researcher->sapper->auditor->sapper(loop)"
+secondary_topology: "sapper_2->auditor_2->sapper_2(loop)"
+
+personas:
+  # --- Primary Architect ---
+  architect:
+    role: architect
+    prompt_tier: large        # Phi-4 14B model
+    config: "config/personas/architect-phi4.yaml"
+    position: entry
+    instance_count: 1
+    port_start: 8000
+    produces: [task_plan, success_criteria, project_decomposition, research_query]
+    consumes: [directive, reasoning_output]
+
+  # --- Primary Sapper (upgraded: 14B for complex builds) ---
+  sapper:
+    role: sapper
+    prompt_tier: large        # 14B model (deploy override on Qwen2.5-Coder-14B)
+    config: "config/personas/sapper-qwen7b.yaml"   # model override: Qwen2.5-Coder-14B-Instruct-AWQ
+    position: middle
+    instance_count: 1
+    port_start: 8001
+    produces: [code, tests, project_files, setup_scripts]
+    consumes: [task_plan, verdict, feedback, research_output]
+
+  # --- Primary Auditor ---
+  auditor:
+    role: auditor
+    prompt_tier: medium       # DeepSeek-R1-Distill-7B model
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8002
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  # --- Secondary Builder (parallel simple tasks, 7B) ---
+  sapper_2:
+    role: sapper
+    prompt_tier: medium       # Qwen2.5-Coder-7B model
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8010
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+
+  # --- Secondary Auditor (parallel lane, 4K ctx) ---
+  auditor_2:
+    role: auditor
+    prompt_tier: medium       # DeepSeek-R1-Distill-7B model
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8011
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  # --- Command (local PM — dispatches tasks, monitors progress) ---
+  command:
+    role: command
+    prompt_tier: medium       # Qwen2.5-7B model (deploy override from qwen9b config)
+    config: "config/personas/command-qwen9b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8050
+    produces: [task_assignment, progress_report, escalation_decision]
+    consumes: [directive, build_result, verify_result]
+
+  # --- Researcher (Athenaeum pre-query, inserted before Sapper) ---
+  researcher:
+    role: researcher
+    prompt_tier: small        # Qwen2.5-3B model
+    config: "config/personas/researcher-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8060
+    produces: [documentation_lookup, api_reference, similar_solution, benchmark_data]
+    consumes: [research_query]
+
+  # --- Executor (tool calls, sandbox runs) ---
+  executor:
+    role: executor
+    prompt_tier: small        # Llama-3.2-3B model
+    config: "config/personas/executor-llama3b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8040
+    produces: [tool_result, test_output, file_check]
+    consumes: [tool_request]
+
+  # --- Reasoner (sub-problem analysis for Architect) ---
+  reasoner:
+    role: reasoner
+    prompt_tier: small        # Qwen2.5-3B model (was Phi-4-mini)
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8030
+    produces: [analysis, reasoning, sub_solution]
+    consumes: [sub_problem]
+
+  # --- Worker (documentation, dependency checks, test runs) ---
+  worker:
+    role: worker
+    prompt_tier: small        # Qwen2.5-3B model
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8020
+    produces: [documentation, dependency_analysis, test_execution]
+    consumes: [task_assignment]
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+  consensus:
+    enabled: true
+    mode: unanimous
+    auditor_count: 2   # primary + secondary auditor must agree on primary lane
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"
+  trigger: complexity_threshold
+  threshold: 0.82   # High threshold — 14B sapper handles more locally than 7B variant
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.91
+  estimated_vram_gb: 87
+  headroom_gb: 9
+  breakdown:
+    architect_phi4_14b: 10       # 1x Phi-4 14B AWQ @ util 0.15
+    sapper_14b: 10               # 1x Qwen2.5-Coder-14B AWQ @ util 0.15
+    auditor_r1_7b: 6             # 1x DeepSeek-R1-Distill-7B AWQ @ util 0.08
+    sapper_2_7b: 6               # 1x Qwen2.5-Coder-7B AWQ @ util 0.08
+    auditor_2_r1_7b: 6           # 1x DeepSeek-R1-Distill-7B AWQ @ util 0.08 (4K ctx)
+    command_qwen7b: 6            # 1x Qwen2.5-7B AWQ @ util 0.08
+    researcher_qwen3b: 4         # 1x Qwen2.5-3B AWQ @ util 0.05
+    executor_qwen3b: 4           # 1x Qwen2.5-3B AWQ @ util 0.05
+    reasoner_qwen3b: 4           # 1x Qwen2.5-3B AWQ @ util 0.05
+    worker_qwen3b: 4             # 1x Qwen2.5-3B AWQ @ util 0.05
+    kv_cache_reserve: 9          # Remaining headroom for KV cache
+
+tags: [formation-d, precision-swarm, 10-models, research-augmented, dual-lane, code-build]
+min_personas: 7
+max_personas: 10

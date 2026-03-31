@@ -1,0 +1,76 @@
+# Hekaton Python Dependencies
+# Track 1 (W0-W5): War Room baseline — vLLM + ZeroMQ + asyncio
+# Track 2 (W6-W11): Composite enhancement — SGLang + memory + router + MCTS + self-improve + VCV
+
+# ── Messaging / IPC ────────────────────────────────────────────────────────────
+pyzmq==26.1.0              # ZeroMQ ipc:// debate bus (Gate G0+)
+aiohttp>=3.10              # Async HTTP client for vLLM/SGLang API (Gate G1+)
+
+# ── Data / Serialization ───────────────────────────────────────────────────────
+pyarrow>=18.0.0            # Arrow IPC: target payload encoding
+numpy>=2.0
+scipy>=1.14
+networkx>=3.4              # Target graph construction (payload-dispatcher)
+
+# ── Inference (local dev / Gate G1) ───────────────────────────────────────────
+torch>=2.5
+llama-cpp-python>=0.3      # Gate G1: tiny model on Hetzner CPU (Q4_K_M)
+
+# vLLM — GH200 ONLY. Use Docker image (v0.18.0 validated Sprint 10; v0.17.1 at G2/G3):
+#   docker pull vllm/vllm-openai:latest
+# v0.18.0 breaking changes: entrypoint is 'vllm serve', --swap-space removed, V1 engine +2-5GB overhead.
+# Do NOT pip install on Hetzner (aarch64 wheel issues).
+
+# SGLang — GH200 ONLY. Benchmark at Gate G6. Install alongside vLLM for comparison.
+# Uncomment when deploying to GH200 (Gate G6):
+# sglang==0.3.1
+
+# ── Transport ──────────────────────────────────────────────────────────────────
+grpcio==1.68.1
+grpcio-tools==1.68.1
+protobuf==5.29.2
+
+# ── PostgreSQL + pgvector (Track 2: W7+) ──────────────────────────────────────
+psycopg2-binary>=2.9
+pgvector==0.3.3            # Gate G7+: episodic + semantic memory (LPDDR5X-resident)
+sqlalchemy>=2.0            # ORM for 6-tier memory schema
+
+# ── Embedding pipeline (Track 2: W7+, Gate G7) ────────────────────────────────
+# all-MiniLM-L6-v2 via ONNX Runtime — runs on Grace CPU, never GPU.
+# Do NOT add sentence-transformers (too heavy; pulls torch transitively).
+onnxruntime>=1.17.0        # ARM64 (aarch64) wheels available since 1.16; CPUExecutionProvider only
+tokenizers>=0.15.0         # Rust-based fast tokenizer; ARM64 compatible; no torch dependency
+huggingface_hub>=0.20.0    # Model download (hf_hub_download); used only during first-run setup
+
+# ── Hybrid LLM Router (Track 2: W8+) ──────────────────────────────────────────
+litellm==1.42.5            # Gate G8+: 100+ providers, MIT license, local + API routing
+# RouteLLM frozen Aug 2024 — do NOT use. Use litellm instead.
+
+# ── MCTS Planning (Track 2: W9+) ──────────────────────────────────────────────
+# No external MCTS library required — planner/mcts.py is custom (token-budget-aware)
+
+# ── Structured Output / Agentic Rubric Verification (Gate G3+) ────────────────
+instructor==1.0.2          # Structured output validation + semantic scoring; pairs with pydantic
+pydantic>=2.0              # Schema validation (also pulled transitively by litellm/dspy)
+
+# ── Self-Improvement (Track 2: W10+) ──────────────────────────────────────────
+dspy-ai==2.6.14            # Gate G10+: compiled prompt optimization; DSPy v3.0 pending
+
+# ── LangGraph Checkpointing (Gate G4+ endurance) ──────────────────────────────
+langgraph==3.0.2                        # PostgreSQL checkpointer for 24hr endurance runs
+langgraph-checkpoint-postgres==3.0.2   # PostgreSQL backend (diffs only, ~100 rows/trip)
+# Note: implement TTL cleanup job (purge checkpoints > 30 days) to prevent unbounded growth
+
+# ── Observability ──────────────────────────────────────────────────────────────
+tracemalloc                # Built-in; explicit import in memory monitor (W5.1)
+prometheus-client>=0.21    # Gate G5+: memory + queue depth metrics
+
+# ── Testing ────────────────────────────────────────────────────────────────────
+pytest>=8.3
+pytest-asyncio>=0.24
+hypothesis>=6.112
+
+# ── Utilities ──────────────────────────────────────────────────────────────────
+click>=8.1
+rich>=13.9
+pyyaml>=6.0

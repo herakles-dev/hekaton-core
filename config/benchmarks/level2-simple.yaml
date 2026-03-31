@@ -1,0 +1,78 @@
+# Level 2: Simple
+# Single-concern apps using one framework (Flask or Express). No database, no auth.
+# Tests that the model can structure a minimal web app with correct routing and tests.
+level: 2
+name: "Simple"
+description: "Single-concern applications using Flask or Express. No database, no auth. Validates framework usage, routing, and test-client patterns."
+missions:
+  - id: "L2-PY-001"
+    name: "Flask Health API"
+    goal: "Build a Flask REST API with: GET /health returns {\"status\": \"ok\"}, GET /version returns {\"version\": \"1.0.0\"}, GET /echo?msg=X returns {\"echo\": X}. Write pytest tests using the Flask test client. Files: app.py, tests/test_app.py"
+    language: python
+    difficulty: 2
+    expected_files:
+      - "app.py"
+      - "tests/test_app.py"
+    tags: [python, flask, api, routing]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L2-PY-002"
+    name: "CLI Line Counter"
+    goal: "Build a Python CLI tool using argparse that counts lines, words, and characters in a text file (like wc). Support --lines, --words, --chars flags. Write pytest tests that create temp files and verify counts. Files: counter.py, tests/test_counter.py"
+    language: python
+    difficulty: 2
+    expected_files:
+      - "counter.py"
+      - "tests/test_counter.py"
+    tags: [python, cli, argparse, files]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L2-PY-003"
+    name: "JSON Processor"
+    goal: "Build a Python module that reads a JSON file of user records [{\"name\": ..., \"age\": ..., \"city\": ...}], filters by age range, sorts by name, and writes filtered results to a new JSON file. Write pytest tests with sample data. Files: processor.py, tests/test_processor.py"
+    language: python
+    difficulty: 2
+    expected_files:
+      - "processor.py"
+      - "tests/test_processor.py"
+    tags: [python, json, files, data]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L2-JS-001"
+    name: "Express Health API"
+    goal: "Build an Express.js REST API with: GET /health returns {\"status\": \"ok\"}, GET /time returns current ISO timestamp, GET /echo/:message returns {\"echo\": message}. Write Jest+supertest tests. Files: app.js, tests/app.test.js"
+    language: node
+    difficulty: 2
+    expected_files:
+      - "app.js"
+      - "tests/app.test.js"
+    tags: [node, express, api, routing]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L2-JS-002"
+    name: "Markdown Converter"
+    goal: "Build a Node.js module that converts basic Markdown to HTML (headings #/##/###, bold **, italic *, code backticks, links [text](url)). No external libraries — use regex. Write Jest tests for each syntax element. Files: converter.js, tests/converter.test.js"
+    language: node
+    difficulty: 2
+    expected_files:
+      - "converter.js"
+      - "tests/converter.test.js"
+    tags: [node, regex, parsing, no-deps]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L2-JS-003"
+    name: "JSON Transformer"
+    goal: "Build a Node.js module with functions: flatten(nestedObj), groupBy(arr, key), sortBy(arr, key, order). Write comprehensive Jest tests including edge cases (empty input, missing keys, nested objects). Files: transformer.js, tests/transformer.test.js"
+    language: node
+    difficulty: 2
+    expected_files:
+      - "transformer.js"
+      - "tests/transformer.test.js"
+    tags: [node, data, functions, transformations]
+    timeout_override: null
+    memory_override: null

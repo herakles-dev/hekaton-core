@@ -1,0 +1,297 @@
+# Prometheus alert rules for Hekaton War Room.
+#
+# Thresholds are derived from:
+#   - Memory budget: 77 GB nominal, 96 GB total HBM3e (research/15, CLAUDE.md)
+#   - G5 endurance criteria: HBM3e stable ±5%, no memory leak (CLAUDE.md gate table)
+#   - DCGM metric reference: research/32-dcgm-exporter-integration.md
+#   - Grace CPU allocation: research/31-gh200-system-tuning.md
+#
+# Alert severity levels:
+#   critical — requires immediate intervention; mission at risk
+#   warning  — investigate within minutes; degradation in progress
+
+groups:
+
+  # --------------------------------------------------------------------------
+  # HBM3e Memory — primary budget signal
+  # DCGM_FI_DEV_FB_USED is in MiB. 90 GB = 92160 MiB. 96 GB = 98304 MiB.
+  # --------------------------------------------------------------------------
+  - name: hbm3e_memory
+    interval: 15s
+    rules:
+
+      # Critical: HBM3e usage above 90 GB for 2 minutes.
+      # Nominal 4-model load is 77 GB; sustained >90 GB suggests KV cache leak
+      # or a 5th process has allocated into the HBM3e pool.
+      - alert: HBM3eUsageCritical
+        expr: DCGM_FI_DEV_FB_USED > 92160
+        for: 2m
+        labels:
+          severity: critical
+          gate: G5
+        annotations:
+          summary: "HBM3e usage above 90 GB ({{ $value | humanize }}MiB used)"
+          description: >
+            GPU framebuffer (HBM3e) usage has exceeded 90 GB (92160 MiB) for over 2 minutes.
+            Nominal 4-model War Room load is ~77 GB. Sustained overrun risks OOM.
+            Check: `nvidia-smi` on host; inspect vLLM KV cache settings in war-room.yaml.
+          runbook: "Check DCGM_FI_DEV_FB_FREE; restart lowest-priority model (Scribe) if OOM imminent."
+
+      # Warning: HBM3e usage above 85 GB — approaching critical zone.
+      - alert: HBM3eUsageHigh
+        expr: DCGM_FI_DEV_FB_USED > 87040
+        for: 5m
+        labels:
+          severity: warning
+          gate: G5
+        annotations:
+          summary: "HBM3e usage above 85 GB ({{ $value | humanize }}MiB used)"
+          description: >
+            GPU framebuffer usage has been above 85 GB (87040 MiB) for 5 minutes.
+            Monitor closely; KV cache may be growing unexpectedly.
+
+      # Warning: HBM3e usage unstable (>5% swing over 10 min window).
+      # Detects memory leaks during endurance runs (G5 criterion: stable ±5%).
+      - alert: HBM3eUsageUnstable
+        expr: |
+          (
+            max_over_time(DCGM_FI_DEV_FB_USED[10m]) - min_over_time(DCGM_FI_DEV_FB_USED[10m])
+          ) / min_over_time(DCGM_FI_DEV_FB_USED[10m]) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+          gate: G5
+        annotations:
+          summary: "HBM3e usage fluctuating >5% over 10 min (endurance stability violation)"
+          description: >
+            HBM3e usage has swung by more than 5% over the last 10 minutes.
+            G5 criterion requires stability within ±5% over the endurance run.
+            Likely cause: KV cache not being freed between debate rounds.
+
+  # --------------------------------------------------------------------------
+  # GPU SM Utilization — detect idle models
+  # --------------------------------------------------------------------------
+  - name: gpu_utilization
+    interval: 15s
+    rules:
+
+      # Warning: SM utilization below 10% for 5 minutes.
+      # Suggests all 4 models are idle — possible deadlock in debate loop or
+      # ZMQ message queue stall.
+      - alert: GPUSMUtilizationLow
+        expr: DCGM_FI_DEV_GPU_UTIL < 10
+        for: 5m
+        labels:
+          severity: warning
+          gate: G5
+        annotations:
+          summary: "GPU SM utilization below 10% for 5 min (models may be idle)"
+          description: >
+            GPU SM utilization has been below 10% for over 5 minutes during what should be
+            an active inference session. Possible causes: ZMQ deadlock, all missions complete,
+            vLLM waiting for input. Check ZMQ broker logs and mission tracker.
+          runbook: "Check `python3 -m war_room.zmq_broker status`; verify missions are queued."
+
+      # Warning: Tensor core pipe below 20% — low actual compute despite SM util.
+      - alert: TensorPipeInactive
+        expr: DCGM_FI_PROF_PIPE_TENSOR_ACTIVE < 0.20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tensor core pipeline below 20% active for 5 min"
+          description: >
+            DCGM_FI_PROF_PIPE_TENSOR_ACTIVE < 0.20 for 5 minutes. SM utilization may show
+            a non-zero value (memory ops, housekeeping) while actual inference throughput is low.
+            Investigate batch size and concurrent request count.
+
+  # --------------------------------------------------------------------------
+  # KV Cache hit rate — vLLM prefix caching effectiveness
+  # vLLM exposes vllm:cache_config_info and vllm:gpu_cache_usage_perc metrics.
+  # KV miss rate computed from vllm:num_preemptions_total vs total requests.
+  # --------------------------------------------------------------------------
+  - name: kv_cache
+    interval: 15s
+    rules:
+
+      # Warning: KV cache usage above 95% for 5 minutes (approaching eviction pressure).
+      # vllm:gpu_cache_usage_perc is a gauge (0.0–1.0).
+      - alert: KVCacheUsageHigh
+        expr: vllm:gpu_cache_usage_perc > 0.95
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "vLLM KV cache usage above 95% on {{ $labels.job }} for 5 min"
+          description: >
+            vLLM GPU KV cache utilization has been above 95% for 5 minutes on {{ $labels.job }}.
+            High cache pressure causes preemption (recompute), increasing debate round latency.
+            Consider reducing swap_space_gb in war-room.yaml or enabling FP8 KV compression.
+
+      # Warning: KV cache miss rate above 50% for 5 minutes.
+      # vllm:num_preemptions_total tracks preempted sequences (cache misses requiring recompute).
+      # Rate vs total_requests approximates miss rate.
+      - alert: KVCacheMissRateHigh
+        expr: |
+          (
+            rate(vllm:num_preemptions_total[5m])
+          ) / (
+            rate(vllm:request_success_total[5m]) + rate(vllm:num_preemptions_total[5m]) + 0.001
+          ) > 0.50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "vLLM KV cache miss rate above 50% on {{ $labels.job }}"
+          description: >
+            More than 50% of requests are being preempted (KV cache miss, recompute required)
+            on {{ $labels.job }} over a 5-minute window. This directly increases debate latency.
+            Check swap_space_gb setting; verify LPDDR5X swap is accessible via NVLink-C2C.
+
+  # --------------------------------------------------------------------------
+  # Container restarts — detect crash loops
+  # Uses engine_docker_container_restarts if using Docker Compose with cAdvisor,
+  # or falls back to a Hekaton-specific metric from app_metrics.
+  # --------------------------------------------------------------------------
+  - name: container_health
+    interval: 30s
+    rules:
+
+      # Critical: any monitored container has restarted more than 3 times.
+      # Detects OOM kills, segfaults, or misconfigured DCGM exporter.
+      - alert: ContainerRestartCountHigh
+        expr: increase(kube_pod_container_status_restarts_total[1h]) > 3
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Container {{ $labels.container }} has restarted >3 times in 1 hour"
+          description: >
+            Container restart count has exceeded 3 in the last hour. This indicates a
+            crash loop. Check `docker logs hekaton-{{ $labels.container }}` for cause.
+          runbook: "Inspect container logs; check OOM killer in dmesg; verify GPU driver health."
+
+      # Fallback for Docker Compose without Kubernetes/cAdvisor:
+      # Alert if Hekaton app_metrics reports zero active missions for >10 min
+      # while the queue is non-empty (missions queued but nothing running = crash).
+      - alert: MissionsStalled
+        expr: hekaton_active_missions == 0 and hekaton_queue_depth > 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No active missions despite {{ $value }} queued (possible crash)"
+          description: >
+            hekaton_active_missions has been 0 for 10 minutes while hekaton_queue_depth > 0.
+            The mission runner may have crashed or the ZMQ debate loop is deadlocked.
+          runbook: "Check `docker logs hekaton-war-room`; restart war room if ZMQ deadlocked."
+
+  # --------------------------------------------------------------------------
+  # Grace CPU utilization — GH200 ARM CPU cores
+  # node-exporter provides node_cpu_seconds_total; averaged across all cores.
+  # Grace CPU total: 72 ARM cores. cpuset 64-68 reserved for monitoring.
+  # --------------------------------------------------------------------------
+  - name: grace_cpu
+    interval: 30s
+    rules:
+
+      # Warning: Grace CPU overall utilization above 90% for 5 minutes.
+      # Covers all 72 ARM cores. Sustained overload starves monitoring sidecars.
+      - alert: GraceCPULoadHigh
+        expr: |
+          (
+            1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))
+          ) > 0.90
+        for: 5m
+        labels:
+          severity: warning
+          component: grace-cpu
+        annotations:
+          summary: "Grace CPU average utilization above 90% for 5 min"
+          description: >
+            Average utilization across all 72 Grace ARM CPU cores has exceeded 90% for
+            5 minutes. Monitoring sidecars (app_metrics, DCGM, hbm3e_monitor) may be
+            CPU-starved. Executor sandbox processes (Grace CPU cores 0-63) may be overloaded.
+            Check: active sandbox tasks via `docker ps | grep executor`.
+
+      # Warning: Grace CPU executor cores (0-63) saturated — code execution queue building up.
+      - alert: ExecutorCoresSaturated
+        expr: |
+          avg by (cpu) (
+            rate(node_cpu_seconds_total{mode!="idle", cpu=~"[0-9]|[1-5][0-9]|6[0-3]"}[5m])
+          ) > 0.95
+        for: 5m
+        labels:
+          severity: warning
+          component: grace-cpu-executor
+        annotations:
+          summary: "Grace CPU executor cores (0-63) saturated >95% for 5 min"
+          description: >
+            One or more of the Grace CPU executor cores (0-63, reserved for Docker sandbox)
+            is sustaining >95% utilization. Code execution queue may be building up.
+            Reduce max_concurrent_missions in war-room.yaml or increase stagger_delay_s.
+
+  # --------------------------------------------------------------------------
+  # Thermal safety — prevent throttling
+  # --------------------------------------------------------------------------
+  - name: thermal
+    interval: 15s
+    rules:
+
+      # Critical: GPU die temperature above 85C — throttle imminent.
+      - alert: GPUTemperatureCritical
+        expr: DCGM_FI_DEV_GPU_TEMP > 85
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "GPU temperature {{ $value }}C exceeds 85C — throttle risk"
+          description: >
+            GPU die temperature has exceeded 85C. GH200 thermal throttle typically activates
+            around 87-90C, which will significantly reduce inference throughput.
+            Immediately reduce workload or check datacenter cooling.
+
+      # Warning: HBM3e temperature above 70C.
+      - alert: HBM3eTemperatureHigh
+        expr: DCGM_FI_DEV_MEMORY_TEMP > 70
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HBM3e temperature {{ $value }}C above 70C"
+          description: >
+            HBM3e temperature has been above 70C for 2 minutes. Monitor for further increase.
+            Throttle risk above 80C.
+
+  # --------------------------------------------------------------------------
+  # GPU hardware errors — XID and row remaps
+  # --------------------------------------------------------------------------
+  - name: gpu_errors
+    interval: 60s
+    rules:
+
+      # Critical: any XID error detected (non-zero XID = hardware fault).
+      - alert: GPUXIDError
+        expr: DCGM_FI_DEV_XID_ERRORS > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "GPU XID error {{ $value }} detected"
+          description: >
+            A non-zero XID error code has been reported by DCGM. XID errors indicate GPU
+            hardware faults. Check `dmesg | grep NVRM` on host for error details.
+            Common XID codes: 79 = GPU fallen off bus, 92 = high SBE ECC count.
+
+      # Critical: HBM3e row remap failure (permanent hardware degradation).
+      - alert: HBM3eRowRemapFailure
+        expr: DCGM_FI_DEV_ROW_REMAP_FAILURE > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HBM3e row remap failure detected — hardware fault"
+          description: >
+            DCGM reports an HBM3e row remap failure. This indicates permanent memory
+            degradation. Contact cloud provider immediately. Do not rely on this GPU
+            for production inference.

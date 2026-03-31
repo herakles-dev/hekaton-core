@@ -1,0 +1,57 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (NEVER commit)
+.env
+*.key
+*.pem
+*.p12
+
+# Docker data (managed by volumes)
+neo4j-data/
+pg-data/
+
+# Results (evidence JSONs, logs, episode dumps — tracked in G7_RESULTS.md)
+results/gh200_*/
+
+# Archived scripts (SSM era — 1.6GB venv)
+scripts/mamba2-test/
+
+# Temporary
+*.tmp
+*.bak
+.archive/
+*.log
+results/games/
+
+# Drift prevention (v11-drift)
+results/sprint*/
+results/endurance/
+.pytest_cache/
+*.orig
+.drift-report.json
+.audit-config.json
+.claude/*.v*-backup

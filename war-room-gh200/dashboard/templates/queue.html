@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Queue — Hekaton War Room{% endblock %}
+{% block topbar_title %}Mission Queue{% endblock %}
+
+{% block head %}
+<style>
+  .queue-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-queued   { border-top: 2px solid var(--text-dim); }
+  .stat-running  { border-top: 2px solid var(--accent); }
+  .stat-done     { border-top: 2px solid var(--green); }
+  .stat-failed   { border-top: 2px solid var(--red); }
+
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  th.sortable:hover { color: var(--accent); }
+  th.sorted { color: var(--accent); }
+
+  .sort-arrow { font-size: 9px; margin-left: 3px; }
+
+  .badge-pri {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .err-msg {
+    font-size: 11px;
+    color: var(--red);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #last-refresh { font-size: 11px; color: var(--text-dim); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+  <div class="page-title">Mission Queue</div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span id="last-refresh"></span>
+    <span class="text-dim text-sm">auto-refresh 5s</span>
+  </div>
+</div>
+
+<!-- Queue stats cards -->
+<div class="queue-stats" id="queue-stats">
+  <div class="card stat-queued">
+    <div class="card-title">Queued</div>
+    <div class="card-value" id="stat-queued">—</div>
+    <div class="card-sub">waiting</div>
+  </div>
+  <div class="card stat-running">
+    <div class="card-value" id="stat-running">—</div>
+    <div class="card-title" style="margin-top:4px;">Running</div>
+    <div class="card-sub">active</div>
+  </div>
+  <div class="card stat-done">
+    <div class="card-value" id="stat-completed">—</div>
+    <div class="card-title" style="margin-top:4px;">Completed</div>
+    <div class="card-sub">finished</div>
+  </div>
+  <div class="card stat-failed">
+    <div class="card-value" id="stat-failed">—</div>
+    <div class="card-title" style="margin-top:4px;">Failed</div>
+    <div class="card-sub">errored</div>
+  </div>
+</div>
+
+<!-- Queue table (HTMX auto-refresh) -->
+<div class="section-header">
+  <div class="section-title">Queue Items</div>
+  <span class="text-dim text-sm" id="queue-total"></span>
+</div>
+
+<div class="table-wrap"
+     id="queue-table-wrap"
+     hx-get="/api/queue"
+     hx-trigger="every 5s"
+     hx-swap="none">
+  <table>
+    <thead>
+      <tr>
+        <th class="sortable" onclick="sortTable('priority')" id="th-priority">Priority <span class="sort-arrow">&#x25BC;</span></th>
+        <th>Mission ID</th>
+        <th>Target</th>
+        <th>Type</th>
+        <th class="sortable" onclick="sortTable('status')" id="th-status">Status</th>
+        <th class="sortable" onclick="sortTable('queued_at')" id="th-queued_at">Queued</th>
+        <th>Started</th>
+        <th>Completed</th>
+        <th>Worker</th>
+        <th>Error</th>
+      </tr>
+    </thead>
+    <tbody id="queue-tbody">
+      <tr><td colspan="10" class="empty"><span class="loading"></span> Loading queue...</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allItems = [];
+let sortKey = 'priority';
+let sortDir = -1; // -1 = desc
+
+function escHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function statusBadge(s) {
+  const m = {
+    queued:    '<span class="badge badge-queued">queued</span>',
+    running:   '<span class="badge badge-running">running</span>',
+    completed: '<span class="badge badge-completed">completed</span>',
+    failed:    '<span class="badge badge-failed">failed</span>',
+  };
+  return m[s] || `<span class="badge badge-queued">${escHtml(s)}</span>`;
+}
+
+function priorityBadge(p) {
+  const color = p >= 8 ? 'var(--red)' : p >= 5 ? 'var(--yellow)' : 'var(--text-dim)';
+  return `<span class="badge-pri" style="background:rgba(0,0,0,0.3);color:${color};border:1px solid ${color};">${p}</span>`;
+}
+
+function sortTable(key) {
+  if (sortKey === key) {
+    sortDir *= -1;
+  } else {
+    sortKey = key;
+    sortDir = key === 'priority' ? -1 : 1;
+  }
+  document.querySelectorAll('.sortable').forEach(th => th.classList.remove('sorted'));
+  const el = document.getElementById('th-' + key);
+  if (el) {
+    el.classList.add('sorted');
+    const arrow = el.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = sortDir === 1 ? '▲' : '▼';
+  }
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('queue-tbody');
+  if (!allItems.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty"><div class="empty-msg">Queue is empty</div></td></tr>';
+    return;
+  }
+
+  const sorted = [...allItems].sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (va == null) va = '';
+    if (vb == null) vb = '';
+    if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortDir;
+    return String(va).localeCompare(String(vb)) * sortDir;
+  });
+
+  tbody.innerHTML = sorted.map(item => `
+    <tr>
+      <td>${priorityBadge(item.priority)}</td>
+      <td><span class="text-xs" style="color:var(--accent);">${escHtml((item.mission_id || '').slice(0,14))}…</span></td>
+      <td><span class="truncate" title="${escHtml(item.target_name)}">${escHtml(item.target_name)}</span></td>
+      <td class="text-dim text-xs">${escHtml(item.target_type || '—')}</td>
+      <td>${statusBadge(item.status)}</td>
+      <td class="text-dim text-xs">${fmtDate(item.queued_at)}</td>
+      <td class="text-dim text-xs">${fmtDate(item.started_at)}</td>
+      <td class="text-dim text-xs">${fmtDate(item.completed_at)}</td>
+      <td class="text-dim text-xs">${escHtml(item.worker_id || '—')}</td>
+      <td>${item.error_message ? `<span class="err-msg" title="${escHtml(item.error_message)}">${escHtml(item.error_message)}</span>` : '<span class="text-dim">—</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadQueue() {
+  try {
+    const r = await fetch('/api/queue');
+    const d = await r.json();
+
+    document.getElementById('stat-queued').textContent   = d.queued;
+    document.getElementById('stat-running').textContent  = d.running;
+    document.getElementById('stat-completed').textContent = d.completed;
+    document.getElementById('stat-failed').textContent   = d.failed;
+
+    allItems = d.items || [];
+    document.getElementById('queue-total').textContent = allItems.length + ' items';
+    renderTable();
+
+    document.getElementById('last-refresh').textContent =
+      'last: ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  } catch (e) {
+    const tbody = document.getElementById('queue-tbody');
+    tbody.innerHTML = '<tr><td colspan="10" class="empty"><div class="empty-msg">Failed to load queue</div></td></tr>';
+    console.error('Queue load failed:', e);
+  }
+}
+
+// HTMX after-request hook — refetch and re-render
+document.addEventListener('htmx:afterRequest', (evt) => {
+  if (evt.detail.pathInfo && evt.detail.pathInfo.requestPath === '/api/queue') {
+    loadQueue();
+  }
+});
+
+// Initial load + interval fallback
+loadQueue();
+setInterval(loadQueue, 5000);
+</script>
+{% endblock %}

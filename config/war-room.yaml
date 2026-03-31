@@ -1,0 +1,209 @@
+# Hekaton War Room Configuration
+# Validated values from Sprint 17 (2026-03-23) — 3-model + API architecture
+# History: G2-G4 (4-model, v0.17.1), Sprint 10-11 (4-model, v0.18.0), Sprint 17 (3-model, v0.18.0)
+
+name: "dev-war-room"
+description: "3-persona adversarial debate + Gemini API escalation for autonomous application building"
+
+personas:
+  architect:
+    config: "config/personas/architect.yaml"
+    port: 8000
+    gpu_memory_utilization: 0.50
+  sapper:
+    config: "config/personas/sapper.yaml"
+    port: 8001
+    gpu_memory_utilization: 0.25
+  auditor:
+    config: "config/personas/auditor.yaml"
+    port: 8002
+    gpu_memory_utilization: 0.14
+  # Scribe DEPRECATED Sprint 17 (2026-03-23) — see config/personas/scribe.yaml
+  # SITREP compilation handled by referee. Context compression no longer needed.
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300  # Sprint 18: 5min per round — give models space to iterate
+  pass_threshold: 0.75
+  # Context lengths — Sprint 17 validated (2026-03-23).
+  # vLLM v0.18.0: --cpu-offload-gb BROKEN, --swap-space REMOVED.
+  # Compensated with --enforce-eager + higher gpu_memory_utilization (0.14/0.25/0.50 = 0.89 total).
+  # All personas at 4096 max_model_len — sufficient for code-execute-verify loop.
+  # Persona YAMLs are authoritative; these are defaults for scripts that read war-room.yaml.
+  max_model_len: 4096            # All personas: uniform 4K context (Sprint 17 validated)
+
+inference:
+  engine: vllm  # "vllm" | "sglang" (G6) | "litellm" (API-only)
+  host: localhost
+  docker_image: "vllm/vllm-openai:latest"  # v0.18.0 validated Sprint 17 (2026-03-23); --cpu-offload-gb BROKEN, --swap-space REMOVED
+  launch_order: [auditor, sapper, architect]  # Smallest first (Scribe removed Sprint 17)
+  enforce_eager: true
+  quantization: awq_marlin
+  dtype: float16
+  # GH200 optimizations (Sprint 5.5+)
+  prefix_caching: true    # Reuses KV cache for shared system prompt + payload prefix
+  # swap_space_gb: 200    # REMOVED in vLLM v0.18.0 (--swap-space flag no longer exists)
+  # FP8 KV: BLOCKED — AWQ-INT4 + dtype=float16 crashes with --kv-cache-dtype fp8 (tested G3).
+  # If vLLM fixes this in future, enable for 2x KV capacity at same util.
+
+zmq:
+  transport: "ipc"
+  ipc_dir: "/tmp/hekaton"
+  topology: "architect->sapper->auditor->sapper(loop)"  # Scribe removed Sprint 17
+  heartbeat_interval_ms: 5000
+
+storage:
+  database_url: "postgresql://hekaton:${HEKATON_DB_PASSWORD}@localhost:5470/hekaton"
+  evidence_dir: "results/"
+  sitrep_dir: "results/missions/"
+
+security:
+  encryption: AES-256-GCM
+  kill_switches:
+    max_tokens: 50000
+    max_runtime_minutes: 30
+    max_cost_usd: 0.50  # API-only mode
+    max_hbm3e_percent: 95  # 3 models occupy 91.4% baseline; trigger before OOM
+  context_wipe: true
+  audit_trail: true
+
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.89  # Sprint 17: 0.14 + 0.25 + 0.50 = 0.89 (3 models, no cpu-offload)
+  weights_gb: 55  # Architect ~35 + Sapper ~16 + Auditor ~8 (approximate, no offload)
+  kv_runtime_gb: 34  # ~97.8 GiB available - ~89.4 GiB used = ~8.4 GiB free + ~34 GiB KV across 3 models
+  total_gb: 89  # Sprint 17 measured: 89.4 / 97.8 GiB (91.4%)
+  oam_fallback_model: "meta-llama/Llama-3.1-8B-Instruct"
+
+# --- Formation A: "Precision Strike" (Sprint 23) ---
+# Activate via: HEKATON_FORMATION=precision-strike
+# Uses config/formations/precision-strike.yaml for persona references
+# 3 role-matched specialists at ~20GB total (vs 89.4GB default)
+formation_a:
+  memory_budget:
+    target_utilization: 0.28  # 0.12 + 0.08 + 0.08 = 0.28
+    weights_gb: 20  # Phi-4 ~10 + Qwen-7B ~5 + R1-7B ~5
+    kv_runtime_gb: 78  # ~96GB - ~20GB = ~78GB headroom
+    total_gb: 20
+  personas:
+    architect:
+      config: "config/personas/architect-phi4.yaml"
+      port: 8000
+      gpu_memory_utilization: 0.12
+    sapper:
+      config: "config/personas/sapper-qwen7b.yaml"
+      port: 8001
+      gpu_memory_utilization: 0.08
+    auditor:
+      config: "config/personas/auditor-r1.yaml"
+      port: 8002
+      gpu_memory_utilization: 0.08
+
+# Multi-mission pipelining (Sprint 5)
+pipelining:
+  max_concurrent_missions: 3
+  stagger_delay_s: 30  # Increased from 10 (Sprint 5.5) — reduces GPU pressure peaks during concurrent mission starts
+  gpu_util_target: 0.75
+  backpressure_threshold: 0.95  # 3 models occupy 91.4% baseline; pause before OOM
+
+# Grace CPU monitoring (Sprint 5)
+monitoring:
+  dcgm_exporter:
+    enabled: true
+    port: 9400
+    image: "nvcr.io/nvidia/k8s/dcgm-exporter:4.5.2-4.8.1-distroless"
+    cpuset: "65"
+  app_metrics:
+    enabled: true
+    port: 9401
+    cpuset: "66"
+  hbm3e_monitor:
+    enabled: true
+    poll_interval_s: 5
+    warning_threshold_gb: 90
+    critical_threshold_gb: 94
+    cpuset: "64"
+  sitrep_scorer:
+    enabled: true
+    cpuset: "67,68"
+
+# Build targets — application goals for dev War Room (Sprint 6)
+targets:
+  mode: dev-build  # dev-build | binary-analysis
+  available:
+    - name: flask-api
+      type: project-build
+      goal: "Build a Flask REST API with /health and /users CRUD endpoints, SQLite storage, and pytest tests"
+      language: python
+      complexity: low
+    - name: cli-calculator
+      type: project-build
+      goal: "Build a CLI calculator with argparse supporting add/sub/mul/div, input validation, and unittest tests"
+      language: python
+      complexity: low
+    - name: express-todo
+      type: project-build
+      goal: "Build an Express.js TODO API with GET/POST/PUT/DELETE endpoints, in-memory storage, and Jest tests"
+      language: node
+      complexity: medium
+    - name: markdown-converter
+      type: project-build
+      goal: "Build a Python Markdown-to-HTML converter supporting headers, bold, italic, links, code blocks, with pytest tests"
+      language: python
+      complexity: medium
+    - name: fastapi-chat
+      type: project-build
+      goal: "Build a FastAPI WebSocket chat server with rooms, nicknames, message history, and pytest tests"
+      language: python
+      complexity: medium
+    # ── Hekaton Browser Games (playable, multi-file, themed) ────────
+    # Full specs in config/game-specs/*.md — loaded as task text by game_batch.sh
+    - name: war-room-td
+      type: project-build
+      goal: "config/game-specs/01-war-room-td.md"
+      language: node
+      complexity: high
+    - name: debate-arena
+      type: project-build
+      goal: "config/game-specs/02-debate-arena.md"
+      language: node
+      complexity: high
+    - name: neural-dungeon
+      type: project-build
+      goal: "config/game-specs/03-neural-dungeon.md"
+      language: node
+      complexity: high
+    - name: swarm-command
+      type: project-build
+      goal: "config/game-specs/04-swarm-command.md"
+      language: node
+      complexity: high
+    - name: code-heist
+      type: project-build
+      goal: "config/game-specs/05-code-heist.md"
+      language: node
+      complexity: high
+  rotation_strategy: round-robin  # round-robin | random | complexity-ascending
+  # Legacy binary targets (kept for binary-analysis mode)
+  binary_targets:
+    - name: curl
+      type: elf-binary
+      path: "/usr/bin/curl"
+      complexity: low
+
+# POSIX shared memory (Sprint 5)
+shared_memory:
+  enabled: true
+  prefix: "hekaton_"
+  debate_buffer_mb: 256
+  numa_node: 0  # Grace CPU LPDDR5X
+
+# Endurance runner — G5 redefined: Build Endurance (Sprint 6)
+endurance:
+  duration_hours: 1  # 1hr validation first, extend to 4hr on success
+  checkpoint_interval_minutes: 10
+  min_builds_total: 5
+  min_pass_rate: 0.50  # ≥50% of builds must PASS Auditor
+  min_gpu_util_avg: 0.60
+  hbm3e_stability_tolerance: 0.05  # +/-5%
+  grace_cpu_active: true  # Executor must utilize Grace CPU cores

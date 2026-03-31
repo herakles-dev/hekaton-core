@@ -1,0 +1,28 @@
+# Tool executor: Llama-3.2-3B — unique tool-use capability (Sprint 23)
+name: executor-agent
+role: executor
+description: "Tool-calling agent: runs tests, checks files, calls APIs, validates outputs"
+model:
+  primary: "meta-llama/Llama-3.2-3B-Instruct"  # FP16 confirmed on HF (6.6M downloads); no AWQ needed at 3B
+  fallback: "meta-llama/Llama-3.2-3B-Instruct"
+  quantization: none  # 3B FP16 ~6GB — fits cleanly; quantization overhead not worth it at this size
+  max_tokens: 1024
+  temperature: 0.1  # Near-deterministic for tool calling
+  max_model_len: 8192  # Llama-3.2-3B supports 128K native; 8K for War Room context safety
+scope:
+  produces: ["tool_result", "test_output", "file_check", "api_response"]
+  cannot_produce: ["code", "verdict", "task_plan"]
+zmq:
+  receives_from: ["sapper", "command"]
+  sends_to: ["auditor", "command"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8040  # Executors start at 8040+
+  gpu_memory_utilization: 0.04  # 3B FP16 ~6GB on 97.8GB = ~0.06; 0.04 conservative for swarm
+  served_model_name: "executor-agent"
+  enforce_eager: true
+  dtype: float16
+tool_use:
+  enabled: true
+  capabilities: ["file_read", "test_run", "api_call"]
+prompt_file: "war-room-gh200/agents/executor-agent.md"

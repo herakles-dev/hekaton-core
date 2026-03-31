@@ -1,0 +1,92 @@
+# Level 4: Complex
+# Multi-file, multi-task decomposition. Multiple interacting models/modules, auth + persistence,
+# or non-trivial algorithmic structure. Tests the model's ability to plan across files and wire
+# components together correctly.
+level: 4
+name: "Complex"
+description: "Multi-file applications with multiple interacting components: auth + CRUD + relations, layered middleware, complex data structures, or algorithmic systems. Validates cross-file coordination and integration correctness."
+missions:
+  - id: "L4-PY-001"
+    name: "Blog API"
+    goal: "Build a Flask blog API with SQLite. Models: User (id, username, email, password_hash), Post (id, title, body, author_id, created_at). Endpoints: POST /register, POST /login (JWT), GET /posts (list), POST /posts (auth required), GET /posts/<id>, PUT /posts/<id> (author only), DELETE /posts/<id> (author only). Hash passwords with bcrypt. Write comprehensive pytest tests. Files: app.py, models.py, auth.py, tests/test_app.py"
+    language: python
+    difficulty: 4
+    expected_files:
+      - "app.py"
+      - "models.py"
+      - "auth.py"
+      - "tests/test_app.py"
+    tags: [python, flask, jwt, crud, relations, auth]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L4-PY-002"
+    name: "Multi-Model REST API"
+    goal: "Build a Flask REST API with three related models in SQLite: User (id, name, email), Project (id, name, description, owner_id FK to User), Task (id, title, status, project_id FK to Project). Full CRUD for all three models. Include query params: GET /projects?owner_id=N, GET /tasks?project_id=N&status=X. Write pytest tests for all endpoints including relationship queries. Files: app.py, models.py, tests/test_app.py"
+    language: python
+    difficulty: 4
+    expected_files:
+      - "app.py"
+      - "models.py"
+      - "tests/test_app.py"
+    tags: [python, flask, sqlite, relations, query-params]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L4-PY-003"
+    name: "Async Task Queue"
+    goal: "Build a Python task queue system using SQLite as the backend. Classes: TaskQueue (enqueue, dequeue, get_status, list_pending, list_completed), Task (id, name, payload JSON, status, created_at, completed_at). Support task priorities (1-5). Dequeue returns highest priority first. Write pytest tests covering enqueue, dequeue ordering, status transitions, and concurrent access safety. Files: queue.py, models.py, tests/test_queue.py"
+    language: python
+    difficulty: 4
+    expected_files:
+      - "queue.py"
+      - "models.py"
+      - "tests/test_queue.py"
+    tags: [python, sqlite, data-structures, concurrency, priority-queue]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L4-JS-001"
+    name: "Express JWT Middleware Chain"
+    goal: "Build an Express.js REST API with layered middleware: (1) JWT auth middleware, (2) request validation middleware using JSON schema, (3) rate limiting per user, (4) structured JSON logging. Endpoints: POST /register, POST /login, GET /profile (auth), PUT /profile (auth). Write Jest+supertest tests for each middleware layer and endpoint. Files: app.js, middleware/auth.js, middleware/validate.js, middleware/rateLimit.js, middleware/logger.js, routes/user.js, tests/app.test.js"
+    language: node
+    difficulty: 4
+    expected_files:
+      - "app.js"
+      - "middleware/auth.js"
+      - "middleware/validate.js"
+      - "middleware/rateLimit.js"
+      - "middleware/logger.js"
+      - "routes/user.js"
+      - "tests/app.test.js"
+    tags: [node, express, jwt, middleware, validation, rate-limiting]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L4-JS-002"
+    name: "Event Emitter System"
+    goal: "Build a Node.js event emitter system with: EventBus class (on, off, emit, once methods), typed events with payload validation, wildcard subscriptions (event.* matches event.foo), event history with replay capability. Write comprehensive Jest tests for all features including edge cases. Files: eventBus.js, tests/eventBus.test.js"
+    language: node
+    difficulty: 4
+    expected_files:
+      - "eventBus.js"
+      - "tests/eventBus.test.js"
+    tags: [node, event-emitter, patterns, wildcard]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L4-JS-003"
+    name: "React Component Library"
+    goal: "Build a React component library with three components: Button (variants: primary, secondary, danger; sizes: sm, md, lg; onClick handler), Modal (isOpen, onClose, title, children), TextInput (label, value, onChange, error message, placeholder). Write Jest tests using @testing-library/react for each component testing all variants and interactions. Files: src/Button.js, src/Modal.js, src/TextInput.js, tests/Button.test.js, tests/Modal.test.js, tests/TextInput.test.js"
+    language: node
+    difficulty: 4
+    expected_files:
+      - "src/Button.js"
+      - "src/Modal.js"
+      - "src/TextInput.js"
+      - "tests/Button.test.js"
+      - "tests/Modal.test.js"
+      - "tests/TextInput.test.js"
+    tags: [node, react, components, testing-library]
+    timeout_override: null
+    memory_override: null

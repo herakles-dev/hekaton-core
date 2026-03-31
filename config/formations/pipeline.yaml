@@ -1,0 +1,59 @@
+# Pipeline Formation
+# Linear chain: each stage transforms and passes to next
+# Use case: data processing, ETL, multi-stage builds, CI/CD simulation
+
+name: pipeline
+version: "1.0.0"
+description: "Linear pipeline: Ingester parses input, Transformer processes, Validator checks, Deployer packages"
+
+topology: "ingester->transformer->validator->deployer"
+
+personas:
+  ingester:
+    role: parser
+    config: "config/personas/auditor.yaml"      # Small model for parsing (14B)
+    position: entry
+    produces: [parsed_input, schema, metadata]
+    consumes: [directive, raw_input]
+  transformer:
+    role: builder
+    config: "config/personas/sapper.yaml"       # Code gen model (32B)
+    position: middle
+    produces: [transformed_output, code, artifacts]
+    consumes: [parsed_input, schema]
+  validator:
+    role: reviewer
+    config: "config/personas/auditor.yaml"
+    position: middle
+    produces: [validation_report, verdict, issues]
+    consumes: [transformed_output, code]
+  deployer:
+    role: deployer
+    config: "config/personas/architect.yaml"    # Planning model for packaging (70B)
+    position: terminal
+    produces: [deployment_plan, package, manifest]
+    consumes: [transformed_output, validation_report]
+
+debate:
+  max_rounds: 1                     # Single pass through pipeline
+  round_timeout_s: 300
+  pass_threshold: 0.75
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-flash"
+  trigger: complexity_threshold
+  threshold: 0.70
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: pipeline_report
+
+tags: [pipeline, linear, data-processing]
+min_personas: 4
+max_personas: 4

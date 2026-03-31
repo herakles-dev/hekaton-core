@@ -1,0 +1,2601 @@
+{
+  "metadata": {
+    "version": "1.1.0",
+    "created": "2026-03-22",
+    "updated": "2026-03-23",
+    "total_entries": 285,
+    "distribution": {
+      "simple": 116,
+      "medium": 77,
+      "complex": 60,
+      "expert": 32
+    },
+    "sources": {
+      "g5-measured": 12,
+      "g7-measured": 17,
+      "synthetic": 256
+    },
+    "notes": [
+      "G5 measured: 18 missions (50% PASS). Python ~100% PASS, Node.js ~0% PASS.",
+      "G7 measured: 75 missions (25% overall PASS). v5 A/B: Memory 4/7 (57%) vs Baseline 3/7 (43%).",
+      "Synthetic: varied language, complexity, task type to fill to 285 total.",
+      "expected_pass_rate reflects local GH200 (Llama-3.3-70B + Qwen2.5-Coder-32B/14B) capability.",
+      "Python tasks score -0.10 language modifier; JS/Node +0.15; Rust/TypeScript +0.10.",
+      "v1.1.0 (2026-03-23): Added 85 entries (IDs 201-285). Expanded coverage: edge cases, Node.js failure patterns, deceptively-complex tasks, ML pipelines, game engines, distributed systems."
+    ]
+  },
+  "entries": [
+    {
+      "id": 1,
+      "task": "Write a Python function to compute Fibonacci numbers up to N using memoization",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "g5-measured"
+    },
+    {
+      "id": 2,
+      "task": "Write a Python function to find the GCD of two numbers using Euclid's algorithm",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "g7-measured"
+    },
+    {
+      "id": 3,
+      "task": "Write a Python stack class with push, pop, and peek operations with pytest tests",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "g7-measured"
+    },
+    {
+      "id": 4,
+      "task": "Write a Python binary search function with edge case handling and pytest tests",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "g5-measured"
+    },
+    {
+      "id": 5,
+      "task": "Write a Python function to flatten nested lists of arbitrary depth",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "g5-measured"
+    },
+    {
+      "id": 6,
+      "task": "Write a Python CLI calculator with add, subtract, multiply, divide operations",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "g5-measured"
+    },
+    {
+      "id": 7,
+      "task": "Write a Python function to check if a number is prime with pytest tests",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "g5-measured"
+    },
+    {
+      "id": 8,
+      "task": "Write a Python function for string manipulation: reverse, count vowels, check palindrome",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "g7-measured"
+    },
+    {
+      "id": 9,
+      "task": "Write a Python queue class using a list with enqueue, dequeue, and is_empty methods",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "g7-measured"
+    },
+    {
+      "id": 10,
+      "task": "Write a Python CLI temperature converter: Celsius, Fahrenheit, Kelvin with pytest tests",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "g7-measured"
+    },
+    {
+      "id": 11,
+      "task": "Write a Python hello world script that greets the user by name from command line args",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.99,
+      "source": "synthetic"
+    },
+    {
+      "id": 12,
+      "task": "Write a Python function to count word frequency in a string and return a dict",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 13,
+      "task": "Write a Python function to check if a string is a valid IPv4 address",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 14,
+      "task": "Write a Python function to compute the factorial of N iteratively and recursively",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 15,
+      "task": "Write a Python function to merge two sorted lists into one sorted list",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 16,
+      "task": "Write a Python function to convert Roman numerals to integers",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 17,
+      "task": "Write a Python function to find the longest common prefix of a list of strings",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 18,
+      "task": "Write a Python function to rotate a list left by k positions",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 19,
+      "task": "Write a Python function that implements bubble sort with pytest tests",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 20,
+      "task": "Write a Python function to find all anagrams of a word in a list of words",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 21,
+      "task": "Write a Go function to compute Fibonacci numbers using an iterative approach",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 22,
+      "task": "Write a Go function to check if a string is a palindrome",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 23,
+      "task": "Write a Rust function to reverse a string and return the result",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 24,
+      "task": "Write a JavaScript function to compute the sum of digits of a number",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 25,
+      "task": "Write a JavaScript function to check if a number is prime with Jest tests",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.70,
+      "source": "synthetic"
+    },
+    {
+      "id": 26,
+      "task": "Write a TypeScript function to validate an email address using regex",
+      "language": "typescript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 27,
+      "task": "Write a Python function to implement a min-heap with insert and extract_min",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 28,
+      "task": "Write a Python function to count occurrences of each character in a string",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 29,
+      "task": "Write a Python function to find the two numbers in a list that sum to a target",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 30,
+      "task": "Write a Python function to implement a simple linked list with append and search",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 31,
+      "task": "Write a Python script that reads a CSV file and prints summary statistics",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 32,
+      "task": "Write a Python function to serialize and deserialize a binary tree to a string",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 33,
+      "task": "Write a Go program that reads stdin line by line and counts word frequency",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 34,
+      "task": "Write a Rust function to find the maximum subarray sum (Kadane's algorithm)",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 35,
+      "task": "Write a Python function to implement insertion sort with unit tests",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 36,
+      "task": "Write a Python function to generate all permutations of a list",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 37,
+      "task": "Write a Python class to implement a simple calculator with history",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 38,
+      "task": "Write a Python function to check balanced parentheses using a stack",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 39,
+      "task": "Write a JavaScript function to deep clone a nested object without external libraries",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.70,
+      "source": "synthetic"
+    },
+    {
+      "id": 40,
+      "task": "Write a Python function to implement LRU cache with a fixed capacity",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 41,
+      "task": "Write a Python function to find the longest palindromic substring",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 42,
+      "task": "Write a Go function to implement a generic stack using generics",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 43,
+      "task": "Write a Python function to validate a Sudoku board (9x9 grid)",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 44,
+      "task": "Write a TypeScript function to parse and evaluate simple arithmetic expressions",
+      "language": "typescript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 45,
+      "task": "Write a Python function to implement Dijkstra's shortest path algorithm",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 46,
+      "task": "Write a Rust function to parse a simple CSV line into a vector of fields",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 47,
+      "task": "Write a Python CLI tool to rename files in a directory based on a pattern",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 48,
+      "task": "Write a Python function to implement a trie data structure with insert and search",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 49,
+      "task": "Write a JavaScript fizzbuzz implementation with Jest tests",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 50,
+      "task": "Write a Python function to implement quicksort in-place",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 51,
+      "task": "Write a Python function to find the kth largest element in an unsorted array",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 52,
+      "task": "Write a Go function that computes the number of ways to climb N stairs (1 or 2 steps)",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 53,
+      "task": "Write a Python function to generate the power set of a list",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 54,
+      "task": "Write a Rust struct implementing a circular buffer of fixed capacity",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 55,
+      "task": "Write a Python function to perform matrix multiplication without numpy",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 56,
+      "task": "Write a Python function to compute edit distance between two strings",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 57,
+      "task": "Write a JavaScript function to debounce a callback with a given delay",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 58,
+      "task": "Write a Python CLI tool to count lines, words, and bytes in a file (like wc)",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 59,
+      "task": "Write a Python function to implement merge sort and return sorted list",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 60,
+      "task": "Write a TypeScript function to find the most frequent element in an array",
+      "language": "typescript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 61,
+      "task": "Write a Python function to implement a graph BFS and DFS traversal",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 62,
+      "task": "Write a Go CLI tool that counts the occurrences of each word in a file",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.78,
+      "source": "synthetic"
+    },
+    {
+      "id": 63,
+      "task": "Write a Python function to implement a simple tokenizer that splits code into tokens",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 64,
+      "task": "Write a Python class to implement a doubly linked list with insert and delete",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 65,
+      "task": "Write a JavaScript function to throttle a function to one call per N milliseconds",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.70,
+      "source": "synthetic"
+    },
+    {
+      "id": 66,
+      "task": "Write a Python function to find all subsets of a list that sum to a target value",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 67,
+      "task": "Write a Rust function to implement a simple key-value store backed by a HashMap",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 68,
+      "task": "Write a Python function to determine if a binary tree is balanced",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 69,
+      "task": "Write a Go function that checks if two strings are anagrams of each other",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 70,
+      "task": "Write a Python function to implement a simple event emitter with on/emit/off",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 71,
+      "task": "Write a Python function to find the longest increasing subsequence",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 72,
+      "task": "Write a TypeScript function to implement a simple observer pattern",
+      "language": "typescript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 73,
+      "task": "Write a Python function to compute all prime numbers up to N using the Sieve of Eratosthenes",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 74,
+      "task": "Write a Rust function to compute the GCD using Euclid's algorithm",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.78,
+      "source": "synthetic"
+    },
+    {
+      "id": 75,
+      "task": "Write a JavaScript function to flatten an arbitrarily nested array",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 76,
+      "task": "Write a Python function to detect a cycle in a linked list using Floyd's algorithm",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 77,
+      "task": "Write a Go function to compute the nth Fibonacci number efficiently",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 78,
+      "task": "Write a Python function to implement a simple queue using two stacks",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 79,
+      "task": "Write a JavaScript function to group an array of objects by a given key",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 80,
+      "task": "Write a Python function to find the maximum product subarray",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 81,
+      "task": "Build a Flask REST API with /health and /users CRUD endpoints, SQLite storage, and pytest tests",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "g5-measured"
+    },
+    {
+      "id": 82,
+      "task": "Build a FastAPI WebSocket chat server with connection manager and message broadcast",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "g5-measured"
+    },
+    {
+      "id": 83,
+      "task": "Build a Python CLI Markdown-to-HTML converter with argparse and file output",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "g5-measured"
+    },
+    {
+      "id": 84,
+      "task": "Build a Flask in-memory CRUD API for a contacts resource with validation",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "g7-measured"
+    },
+    {
+      "id": 85,
+      "task": "Build a Python CLI temperature converter with Celsius, Fahrenheit, Kelvin and pytest tests",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "g7-measured"
+    },
+    {
+      "id": 86,
+      "task": "Build a Python Flask contact validation API with email and phone format checks",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.70,
+      "source": "g7-measured"
+    },
+    {
+      "id": 87,
+      "task": "Build a Python calculator CLI with edge cases: division by zero, overflow, NaN handling",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "g7-measured"
+    },
+    {
+      "id": 88,
+      "task": "Build an Express.js TODO REST API with in-memory storage and supertest tests",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.25,
+      "source": "g5-measured"
+    },
+    {
+      "id": 89,
+      "task": "Build a Node.js Express notes API with CRUD endpoints and Jest integration tests",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.20,
+      "source": "g7-measured"
+    },
+    {
+      "id": 90,
+      "task": "Build a FastAPI items CRUD API with Pydantic models, in-memory storage, and pytest",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "g5-measured"
+    },
+    {
+      "id": 91,
+      "task": "Build a Python CLI tool to parse and summarize JSON log files by severity level",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 92,
+      "task": "Build a Python CSV data pipeline: read, filter, aggregate, and write results",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 93,
+      "task": "Build a Python argparse CLI tool for batch file renaming with regex patterns",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 94,
+      "task": "Build a Python Flask bookmark manager API with CRUD endpoints and pytest",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 95,
+      "task": "Build a Python CLI note-taking app that stores notes in a JSON file",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 96,
+      "task": "Build a Go HTTP server with /ping, /echo, and /status endpoints with tests",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.65,
+      "source": "synthetic"
+    },
+    {
+      "id": 97,
+      "task": "Build a TypeScript Express REST API for managing a todo list with validation",
+      "language": "typescript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "synthetic"
+    },
+    {
+      "id": 98,
+      "task": "Build a Python test suite for a string processing library (10+ test cases)",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 99,
+      "task": "Build a Python CLI tool to convert between JSON and YAML formats",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 100,
+      "task": "Build a Flask REST API for a URL shortener with redirect and stats endpoints",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 101,
+      "task": "Build a Python data pipeline to read stock price CSV, compute rolling averages, and plot",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 102,
+      "task": "Build a Node.js CLI tool to scaffold a new project directory with boilerplate files",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.35,
+      "source": "synthetic"
+    },
+    {
+      "id": 103,
+      "task": "Build a Go CLI tool to parse and display CPU/memory stats from /proc/stat",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.60,
+      "source": "synthetic"
+    },
+    {
+      "id": 104,
+      "task": "Build a Python Flask API for a library catalog with book search and borrow endpoints",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 105,
+      "task": "Build a Python unit test suite for a bank account class with 15 test cases",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 106,
+      "task": "Build a TypeScript CLI tool to parse and pretty-print JSON with configurable indentation",
+      "language": "typescript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.55,
+      "source": "synthetic"
+    },
+    {
+      "id": 107,
+      "task": "Build a Rust CLI tool to search for a pattern in files recursively (like grep)",
+      "language": "rust",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.55,
+      "source": "synthetic"
+    },
+    {
+      "id": 108,
+      "task": "Build a Python FastAPI health monitoring service with /health, /metrics endpoints",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 109,
+      "task": "Build a Python CLI tool to generate a directory tree visualization",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 110,
+      "task": "Build a Go REST API for a simple key-value store with GET/SET/DELETE endpoints",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.65,
+      "source": "synthetic"
+    },
+    {
+      "id": 111,
+      "task": "Build a Python pytest test suite for a filesystem utility library (20+ tests)",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 112,
+      "task": "Build a Python CLI expense tracker that reads/writes to a JSON file",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 113,
+      "task": "Build a Flask REST API for a simple task manager with priority levels",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 114,
+      "task": "Build a JavaScript module for client-side form validation with Jest tests",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.50,
+      "source": "synthetic"
+    },
+    {
+      "id": 115,
+      "task": "Build a Python command-line game: guess the number with hints and score tracking",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 116,
+      "task": "Build a Rust CLI tool to compute file checksums (SHA256) for a directory",
+      "language": "rust",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.55,
+      "source": "synthetic"
+    },
+    {
+      "id": 117,
+      "task": "Build a Python CLI tool for basic image metadata extraction from EXIF data",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 118,
+      "task": "Build a Go CLI tool to tail a log file and filter lines by keyword",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.65,
+      "source": "synthetic"
+    },
+    {
+      "id": 119,
+      "task": "Build a Node.js Express bookmarks API with add, delete, and list endpoints",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.25,
+      "source": "synthetic"
+    },
+    {
+      "id": 120,
+      "task": "Build a Python FastAPI contacts API with search, create, update, delete and pytest tests",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 121,
+      "task": "Build a Python Flask REST API with JWT authentication, /register and /login endpoints",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "g7-measured"
+    },
+    {
+      "id": 122,
+      "task": "Build a Python Flask app with SQLAlchemy ORM, database migrations, and full CRUD",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "g7-measured"
+    },
+    {
+      "id": 123,
+      "task": "Build a Node.js Express REST API with PostgreSQL integration and supertest tests",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "g5-measured"
+    },
+    {
+      "id": 124,
+      "task": "Build a React dashboard component with state management and Jest snapshot tests",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.10,
+      "source": "g5-measured"
+    },
+    {
+      "id": 125,
+      "task": "Build a Python asyncio WebSocket server with message broadcasting and connection pooling",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "g7-measured"
+    },
+    {
+      "id": 126,
+      "task": "Build a Python Flask multi-file app with Blueprint routing and SQLite database",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "g7-measured"
+    },
+    {
+      "id": 127,
+      "task": "Build a Python FastAPI app with OAuth2 password flow, JWT tokens, and user roles",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.35,
+      "source": "synthetic"
+    },
+    {
+      "id": 128,
+      "task": "Build a Python Redis-backed rate limiter middleware for a Flask API",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 129,
+      "task": "Build a Go HTTP server with middleware chain: logging, auth, rate limiting",
+      "language": "go",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 130,
+      "task": "Build a TypeScript Express API with Zod validation, JWT auth, and database ORM",
+      "language": "typescript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.25,
+      "source": "synthetic"
+    },
+    {
+      "id": 131,
+      "task": "Build a Python Celery task queue with Redis broker for async email processing",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.35,
+      "source": "synthetic"
+    },
+    {
+      "id": 132,
+      "task": "Build a Python asyncio multi-producer multi-consumer pipeline with backpressure",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 133,
+      "task": "Build a Node.js WebSocket multiplayer game server with room management",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic"
+    },
+    {
+      "id": 134,
+      "task": "Build a Python microservice with event-driven architecture using ZeroMQ pub/sub",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 135,
+      "task": "Build a Python full-stack web app with Flask backend and Jinja2 templates with pagination",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "synthetic"
+    },
+    {
+      "id": 136,
+      "task": "Build a Go microservice with gRPC server, protobuf definitions, and client tests",
+      "language": "go",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.30,
+      "source": "synthetic"
+    },
+    {
+      "id": 137,
+      "task": "Build a Rust web server with Axum, middleware, and PostgreSQL integration",
+      "language": "rust",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.25,
+      "source": "synthetic"
+    },
+    {
+      "id": 138,
+      "task": "Build a Python FastAPI app with Redis caching, pagination, and background tasks",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 139,
+      "task": "Build a Python event-driven order processing system with state machine transitions",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 140,
+      "task": "Build a TypeScript full-stack app with React frontend and Express backend with shared types",
+      "language": "typescript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 141,
+      "task": "Build a Python Flask app with CSRF protection, session management, and audit logging",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 142,
+      "task": "Build a Node.js Express API with multi-tenant architecture and per-tenant SQLite databases",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic"
+    },
+    {
+      "id": 143,
+      "task": "Build a Python multi-file data ingestion pipeline: fetch, validate, transform, store",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "synthetic"
+    },
+    {
+      "id": 144,
+      "task": "Build a Go event-driven microservice consuming from a message queue with retries",
+      "language": "go",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.30,
+      "source": "synthetic"
+    },
+    {
+      "id": 145,
+      "task": "Build a Python asyncio actor model with typed message passing and supervision",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 146,
+      "task": "Build a JavaScript browser game: tower defense with canvas rendering and wave logic",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.05,
+      "source": "g7-measured"
+    },
+    {
+      "id": 147,
+      "task": "Build a JavaScript browser game: Snake with scoring, speed progression, and Jest tests",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.05,
+      "source": "g7-measured"
+    },
+    {
+      "id": 148,
+      "task": "Build a JavaScript browser game: tic-tac-toe with minimax AI opponent and Jest tests",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.10,
+      "source": "g7-measured"
+    },
+    {
+      "id": 149,
+      "task": "Build a Python Kubernetes operator scaffold with CRD watcher and reconcile loop",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.30,
+      "source": "synthetic"
+    },
+    {
+      "id": 150,
+      "task": "Build a Python CI/CD pipeline runner with job dependencies and parallel execution",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 151,
+      "task": "Build a Python CI/CD Dockerfile for a multi-stage Python application with tests",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.42,
+      "source": "synthetic"
+    },
+    {
+      "id": 152,
+      "task": "Build a Python Docker Compose setup for a Flask API + PostgreSQL + Redis stack",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 153,
+      "task": "Build a Python asyncio real-time chat server with rooms, usernames, and history",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 154,
+      "task": "Build a TypeScript GraphQL API with subscriptions, authentication, and resolvers",
+      "language": "typescript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 155,
+      "task": "Build a Go distributed task worker pool with work stealing and graceful shutdown",
+      "language": "go",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.25,
+      "source": "synthetic"
+    },
+    {
+      "id": 156,
+      "task": "Build a Python multi-file scraper with asyncio, rate limiting, and retry logic",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.42,
+      "source": "synthetic"
+    },
+    {
+      "id": 157,
+      "task": "Build a Rust HTTP client library with connection pooling and automatic retry",
+      "language": "rust",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.22,
+      "source": "synthetic"
+    },
+    {
+      "id": 158,
+      "task": "Build a Python authentication middleware for FastAPI with refresh tokens and blacklisting",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 159,
+      "task": "Build a Node.js Express API with Passport.js OAuth2 and session management",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic"
+    },
+    {
+      "id": 160,
+      "task": "Build a Python multi-process data processing pipeline using multiprocessing.Pool",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "synthetic"
+    },
+    {
+      "id": 161,
+      "task": "Build a Python Flask REST API for a blog: posts and comments with pagination and search",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 162,
+      "task": "Build a Python CLI tool to batch resize images in a directory using Pillow",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 163,
+      "task": "Build a Go CLI tool to diff two JSON files and report structural differences",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.62,
+      "source": "synthetic"
+    },
+    {
+      "id": 164,
+      "task": "Build a Python FastAPI inventory management API with stock tracking and alert thresholds",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 165,
+      "task": "Build a Python argparse CLI tool for generating mock data (names, emails, dates)",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 166,
+      "task": "Build a Python Flask quiz application API with questions, answers, and score tracking",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 167,
+      "task": "Build a Go REST API for a product catalog with filtering and sorting",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.62,
+      "source": "synthetic"
+    },
+    {
+      "id": 168,
+      "task": "Build a Python CLI tool to validate JSON/YAML config files against a schema",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 169,
+      "task": "Build a Rust CLI tool to compress and decompress files using a simple RLE algorithm",
+      "language": "rust",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.55,
+      "source": "synthetic"
+    },
+    {
+      "id": 170,
+      "task": "Build a Python FastAPI polls API with create, vote, and results endpoints",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 171,
+      "task": "Build a TypeScript CLI tool to generate TypeScript interface definitions from JSON samples",
+      "language": "typescript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.50,
+      "source": "synthetic"
+    },
+    {
+      "id": 172,
+      "task": "Build a Python script to monitor a directory for file changes and log events",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 173,
+      "task": "Build a Python neural network from scratch using only numpy: forward pass, backprop, SGD",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 174,
+      "task": "Build a Rust operating system kernel stub: boot, GDT, IDT, basic memory allocation",
+      "language": "rust",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.05,
+      "source": "synthetic"
+    },
+    {
+      "id": 175,
+      "task": "Build a Python blockchain implementation with proof-of-work, transactions, and chain validation",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 176,
+      "task": "Build a Python distributed systems simulation: nodes, message passing, partition tolerance",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 177,
+      "task": "Build a Go language interpreter with variables, functions, closures, and garbage collection",
+      "language": "go",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.12,
+      "source": "synthetic"
+    },
+    {
+      "id": 178,
+      "task": "Build a Python cryptography library: AES-256-GCM encrypt/decrypt with key derivation from scratch",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic"
+    },
+    {
+      "id": 179,
+      "task": "Build a Python proof-of-concept exploit for a buffer overflow vulnerability in a test binary",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.12,
+      "source": "synthetic"
+    },
+    {
+      "id": 180,
+      "task": "Build a TypeScript compiler plugin that transforms and validates custom decorator syntax",
+      "language": "typescript",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.12,
+      "source": "synthetic"
+    },
+    {
+      "id": 181,
+      "task": "Build a Python data science pipeline: feature engineering, cross-validation, hyperparameter tuning",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.22,
+      "source": "synthetic"
+    },
+    {
+      "id": 182,
+      "task": "Build a Go B-tree implementation with insert, delete, range scan, and serialization",
+      "language": "go",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic"
+    },
+    {
+      "id": 183,
+      "task": "Build a Python reverse engineering tool: parse ELF binary headers and extract symbol table",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 184,
+      "task": "Build a Python formal verification framework: z3-backed contract checker for function pre/postconditions",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.10,
+      "source": "synthetic"
+    },
+    {
+      "id": 185,
+      "task": "Build a Rust async runtime scheduler for cooperative multitasking with a work-stealing executor",
+      "language": "rust",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.08,
+      "source": "synthetic"
+    },
+    {
+      "id": 186,
+      "task": "Build a Python in-process language model: n-gram text generator trained on a corpus",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.25,
+      "source": "synthetic"
+    },
+    {
+      "id": 187,
+      "task": "Build a Go write-ahead log (WAL) implementation for crash-safe state persistence",
+      "language": "go",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 188,
+      "task": "Build a Python parser combinator library with support for recursive grammars",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.22,
+      "source": "synthetic"
+    },
+    {
+      "id": 189,
+      "task": "Build a Rust async TCP server with connection pooling, backpressure, and graceful shutdown",
+      "language": "rust",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 190,
+      "task": "Build a Python distributed tracing system: span propagation, sampling, and aggregation",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 191,
+      "task": "Build a Python CLI tool to generate and display markdown tables from CSV input",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 192,
+      "task": "Build a Python Flask API to parse and serve dotenv-style config files with CRUD",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 193,
+      "task": "Build a Python class for a simple in-memory cache with TTL expiry",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 194,
+      "task": "Build a Go HTTP middleware that adds request ID and structured logging",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.62,
+      "source": "synthetic"
+    },
+    {
+      "id": 195,
+      "task": "Build a Python multi-file project: CLI tool with plugin architecture and config file support",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 196,
+      "task": "Build a TypeScript Node.js CLI tool with commander.js, config loading, and Jest tests",
+      "language": "typescript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.45,
+      "source": "synthetic"
+    },
+    {
+      "id": 197,
+      "task": "Build a Python Flask API with SQLAlchemy, JWT authentication, and role-based access control",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 198,
+      "task": "Build a Python function to compute Jaccard similarity between two sets of strings",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 199,
+      "task": "Build a Rust LSM-tree storage engine with memtable, SSTable compaction, and bloom filter",
+      "language": "rust",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.10,
+      "source": "synthetic"
+    },
+    {
+      "id": 200,
+      "task": "Build a Python asyncio event loop from scratch with coroutine scheduling and I/O polling",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic"
+    },
+    {
+      "id": 201,
+      "task": "Write a Python function to convert a decimal number to binary, octal, and hexadecimal",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 202,
+      "task": "Write a Python function to compute the sum of all even Fibonacci numbers below a limit",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 203,
+      "task": "Write a Python function to convert a list of tuples into a dictionary",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.98,
+      "source": "synthetic"
+    },
+    {
+      "id": 204,
+      "task": "Write a Python function to find the intersection of two lists without duplicates",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 205,
+      "task": "Write a Python function to chunk a list into fixed-size batches",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 206,
+      "task": "Write a Python function to compute the running average of a list of numbers",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 207,
+      "task": "Write a Python function to strip HTML tags from a string using regex",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 208,
+      "task": "Write a Python function to truncate a string to N words and append ellipsis",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 209,
+      "task": "Write a Python function that implements a binary tree level-order traversal (BFS)",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 210,
+      "task": "Write a Python function to count unique words in a text file and return top N by frequency",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 211,
+      "task": "Write a JavaScript function to flatten an object with nested keys into dot-notation keys",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.70,
+      "source": "synthetic"
+    },
+    {
+      "id": 212,
+      "task": "Write a JavaScript function to chunk an array into groups of size N",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 213,
+      "task": "Write a JavaScript function to compute the intersection of two arrays",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 214,
+      "task": "Write a TypeScript generic function to safely access a nested property by dot-path",
+      "language": "typescript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 215,
+      "task": "Write a Python function to compute the median of a list without using statistics module",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 216,
+      "task": "Write a Python function to check if two strings are isomorphic (one-to-one character mapping)",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 217,
+      "task": "Write a Python function to find the missing number in a list of integers from 1 to N",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 218,
+      "task": "Write a Python function to implement a simple Caesar cipher encrypt and decrypt",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.92,
+      "source": "synthetic"
+    },
+    {
+      "id": 219,
+      "task": "Write a Python function to compute the number of islands in a 2D binary grid (DFS approach)",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 220,
+      "task": "Write a Python function to validate a credit card number using the Luhn algorithm",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 221,
+      "task": "Write a Python function to parse a URL into its components (scheme, host, path, query params)",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 222,
+      "task": "Write a Python function to implement a simple rate counter: events per second over a rolling window",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 223,
+      "task": "Write a Python function to compute the longest common subsequence of two strings",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 224,
+      "task": "Write a Python function to convert a nested dict to a flat list of (path, value) pairs",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 225,
+      "task": "Write a Rust function to parse a simple INI config file into a HashMap of section -> key -> value",
+      "language": "rust",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 226,
+      "task": "Write a Python function to implement a simple state machine with transitions and guards",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 227,
+      "task": "Write a Python function to compute all combinations of k items from a list",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.90,
+      "source": "synthetic"
+    },
+    {
+      "id": 228,
+      "task": "Write a Go function to implement a concurrent safe counter using a mutex",
+      "language": "go",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 229,
+      "task": "Write a Python function to normalize whitespace in a string: collapse spaces, strip tabs and newlines",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.95,
+      "source": "synthetic"
+    },
+    {
+      "id": 230,
+      "task": "Write a Python function to implement a sliding window maximum over an array",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 231,
+      "task": "Build a Python URL shortener with Flask: POST /shorten, GET /:code redirect, SQLite storage, collision handling",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.42,
+      "source": "synthetic",
+      "notes": "Deceptively complex: sounds simple but requires persistence, collision handling, atomic increments"
+    },
+    {
+      "id": 232,
+      "task": "Build a Python rate limiter: token bucket algorithm with per-IP limits, Flask middleware, and pytest",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 233,
+      "task": "Build a Python CLI tool that watches a directory and auto-runs pytest when Python files change",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 234,
+      "task": "Build a Python FastAPI CRUD API for a recipe book with ingredient lists and tag filtering",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 235,
+      "task": "Build a Python Flask REST API for a simple pastebin: create, read, expire after N views",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.78,
+      "source": "synthetic",
+      "notes": "Slightly deceptive: view-count expiry requires atomic decrement logic"
+    },
+    {
+      "id": 236,
+      "task": "Build a Node.js Express API for a simple webhook relay: receive, log, and forward to registered URLs",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.28,
+      "source": "synthetic"
+    },
+    {
+      "id": 237,
+      "task": "Build a Python argparse CLI for a personal finance tracker: add transactions, filter by date, export CSV",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.82,
+      "source": "synthetic"
+    },
+    {
+      "id": 238,
+      "task": "Build a Python FastAPI service to validate and transform incoming webhook payloads with Pydantic",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 239,
+      "task": "Build a Go CLI tool to pretty-print and validate YAML files with schema checking",
+      "language": "go",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.60,
+      "source": "synthetic"
+    },
+    {
+      "id": 240,
+      "task": "Build a Python Flask API for a simple voting system: create polls, cast votes, get results with duplicate prevention",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic",
+      "notes": "Deceptively complex: duplicate vote prevention requires per-user tracking"
+    },
+    {
+      "id": 241,
+      "task": "Build a Python CLI tool to generate a static HTML site from a directory of Markdown files",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.75,
+      "source": "synthetic"
+    },
+    {
+      "id": 242,
+      "task": "Build a Python FastAPI file upload service: accept multipart uploads, validate type, store on disk",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.78,
+      "source": "synthetic"
+    },
+    {
+      "id": 243,
+      "task": "Build a TypeScript CLI tool to lint Markdown files for broken links and missing alt text",
+      "language": "typescript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.48,
+      "source": "synthetic"
+    },
+    {
+      "id": 244,
+      "task": "Build a Python data pipeline: fetch JSON from a public API, normalize, deduplicate, and save to CSV",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 245,
+      "task": "Build a Node.js CLI tool to minify JavaScript and CSS files in a directory",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.30,
+      "source": "synthetic"
+    },
+    {
+      "id": 246,
+      "task": "Build a Python FastAPI leaderboard API with score submission, ranking, and pagination",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 247,
+      "task": "Build a Python CLI tool to benchmark function execution time with N iterations and statistical summary",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 248,
+      "task": "Build a Rust CLI tool to watch and rebuild a project on source file changes",
+      "language": "rust",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.52,
+      "source": "synthetic"
+    },
+    {
+      "id": 249,
+      "task": "Build a Python Flask image gallery API: upload, list, serve, and delete images with thumbnail generation",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.42,
+      "source": "synthetic"
+    },
+    {
+      "id": 250,
+      "task": "Build a Python asyncio WebSocket proxy that relays messages between two endpoints with logging",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 251,
+      "task": "Build a Node.js Express multi-file REST API with Sequelize ORM, migrations, and mocha tests",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.12,
+      "source": "synthetic"
+    },
+    {
+      "id": 252,
+      "task": "Build a Python Flask app with user registration, email confirmation flow, and password reset",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.35,
+      "source": "synthetic"
+    },
+    {
+      "id": 253,
+      "task": "Build a Python plugin system: discover, load, and invoke plugins from a directory with a shared interface",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.42,
+      "source": "synthetic"
+    },
+    {
+      "id": 254,
+      "task": "Build a Go concurrent web scraper with worker pool, rate limiting, and result deduplication",
+      "language": "go",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.30,
+      "source": "synthetic"
+    },
+    {
+      "id": 255,
+      "task": "Build a Python Flask app with per-user API key authentication and request logging to a database",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 256,
+      "task": "Build a Node.js WebSocket server for real-time collaborative document editing with operational transforms",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.08,
+      "source": "synthetic",
+      "notes": "Known to fail locally: complex state synchronization beyond local model capability"
+    },
+    {
+      "id": 257,
+      "task": "Build a Python multi-file CLI application with subcommands, config file loading, and plugin support",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    },
+    {
+      "id": 258,
+      "task": "Build a TypeScript Node.js app with dependency injection container, decorators, and unit tests",
+      "language": "typescript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.22,
+      "source": "synthetic"
+    },
+    {
+      "id": 259,
+      "task": "Build a Python in-memory job scheduler with cron expressions, job history, and concurrent execution",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 260,
+      "task": "Build a Python Flask multi-tenant SaaS skeleton: tenant isolation, per-tenant config, and shared schema",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.30,
+      "source": "synthetic",
+      "notes": "Deceptively complex: tenant isolation is architecturally hard to get right"
+    },
+    {
+      "id": 261,
+      "task": "Build a Node.js CLI tool to scaffold Express + TypeScript + Jest projects with opinionated structure",
+      "language": "javascript",
+      "complexity": "complex",
+      "expected_route": "api",
+      "expected_pass_rate": 0.15,
+      "source": "synthetic",
+      "notes": "Known to fail locally: complex code generation with multi-file output"
+    },
+    {
+      "id": 262,
+      "task": "Build a Python FastAPI app with SQLAlchemy async ORM, Alembic migrations, and background tasks",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.35,
+      "source": "synthetic"
+    },
+    {
+      "id": 263,
+      "task": "Build a Python reverse proxy server using asyncio that routes requests based on URL prefix",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.38,
+      "source": "synthetic"
+    },
+    {
+      "id": 264,
+      "task": "Build a Python scikit-learn ML pipeline: preprocess tabular data, train a classifier, evaluate with cross-validation",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.25,
+      "source": "synthetic"
+    },
+    {
+      "id": 265,
+      "task": "Build a Python reinforcement learning environment: grid world with Q-learning agent and reward shaping",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 266,
+      "task": "Build a Python 2D game engine stub: sprite rendering, collision detection, and event loop using pygame",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 267,
+      "task": "Build a Go Raft consensus implementation: leader election, log replication, and commit protocol",
+      "language": "go",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.08,
+      "source": "synthetic"
+    },
+    {
+      "id": 268,
+      "task": "Build a Python static analysis tool: parse Python AST, detect unused variables and unreachable code",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.22,
+      "source": "synthetic"
+    },
+    {
+      "id": 269,
+      "task": "Build a Python transformer attention mechanism from scratch using numpy: multi-head attention, positional encoding",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 270,
+      "task": "Build a Rust memory allocator using a free-list with best-fit selection and coalescing",
+      "language": "rust",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.10,
+      "source": "synthetic"
+    },
+    {
+      "id": 271,
+      "task": "Build a Python fuzzer for a simple expression parser: generate random inputs, detect crashes and assertion failures",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.20,
+      "source": "synthetic"
+    },
+    {
+      "id": 272,
+      "task": "Build a Python symbolic execution engine for simple arithmetic expressions with constraint solving",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.12,
+      "source": "synthetic"
+    },
+    {
+      "id": 273,
+      "task": "Build a Go distributed key-value store with consistent hashing, replication factor 3, and failover",
+      "language": "go",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.10,
+      "source": "synthetic"
+    },
+    {
+      "id": 274,
+      "task": "Build a Python ELF binary parser: read section headers, symbol table, and relocations without external libs",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.18,
+      "source": "synthetic"
+    },
+    {
+      "id": 275,
+      "task": "Build a Python text adventure game engine with rooms, items, NPCs, and a natural language command parser",
+      "language": "python",
+      "complexity": "expert",
+      "expected_route": "api",
+      "expected_pass_rate": 0.22,
+      "source": "synthetic"
+    },
+    {
+      "id": 276,
+      "task": "Write a Python function to implement topological sort on a directed acyclic graph",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 277,
+      "task": "Write a Python class implementing a max binary heap with insert and extract_max",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 278,
+      "task": "Write a Python function to compute the number of ways to make change for an amount given coin denominations",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.85,
+      "source": "synthetic"
+    },
+    {
+      "id": 279,
+      "task": "Write a JavaScript function to implement a simple pub/sub event bus with subscribe and publish",
+      "language": "javascript",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.72,
+      "source": "synthetic"
+    },
+    {
+      "id": 280,
+      "task": "Write a Python function to compute the shortest path between two nodes using BFS on an unweighted graph",
+      "language": "python",
+      "complexity": "simple",
+      "expected_route": "local",
+      "expected_pass_rate": 0.88,
+      "source": "synthetic"
+    },
+    {
+      "id": 281,
+      "task": "Build a Python Flask API for a simple inventory system with stock in/out operations and low-stock alerts",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.80,
+      "source": "synthetic"
+    },
+    {
+      "id": 282,
+      "task": "Build a Python CLI log aggregator: tail multiple log files, filter by regex, highlight matches",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.78,
+      "source": "synthetic"
+    },
+    {
+      "id": 283,
+      "task": "Build a Node.js Express API for a short-code redirect service with hit tracking and admin stats endpoint",
+      "language": "javascript",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.28,
+      "source": "synthetic",
+      "notes": "Known to fail locally: Node.js routing reliability issues observed in G5/G7"
+    },
+    {
+      "id": 284,
+      "task": "Build a Python FastAPI service that accepts a cron expression and returns next N scheduled times",
+      "language": "python",
+      "complexity": "medium",
+      "expected_route": "local",
+      "expected_pass_rate": 0.78,
+      "source": "synthetic"
+    },
+    {
+      "id": 285,
+      "task": "Build a Python multi-file project: config loader, plugin registry, and CLI entry point with pytest coverage",
+      "language": "python",
+      "complexity": "complex",
+      "expected_route": "local",
+      "expected_pass_rate": 0.40,
+      "source": "synthetic"
+    }
+  ]
+}

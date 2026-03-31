@@ -1,0 +1,25 @@
+# Command layer: Qwen3.5-9B — meta-coordinator for The Hive (Sprint 23)
+name: command
+role: commander
+description: "Meta-coordinator: reads mission, decomposes into sub-tasks, assigns to layers, monitors progress"
+model:
+  primary: "cyankiwi/Qwen3.5-9B-AWQ-4bit"  # AWQ confirmed on HF (214K downloads, compressed-tensors)
+  fallback: "Qwen/Qwen3.5-9B"
+  quantization: auto  # compressed-tensors AWQ; vLLM auto-detects via config.json
+  max_tokens: 2048
+  temperature: 0.2
+  max_model_len: 8192  # Qwen3.5-9B supports 32K native; 8K for War Room context safety
+scope:
+  produces: ["mission_plan", "task_assignment", "progress_report", "escalation_decision"]
+  cannot_produce: ["code", "verdict"]
+zmq:
+  receives_from: ["orchestrator"]
+  sends_to: ["sapper", "auditor", "worker", "reasoner", "executor-agent"]
+  socket_type: "PUSH"
+vllm:
+  port: 8050
+  gpu_memory_utilization: 0.08  # 9B AWQ ~6GB on 97.8GB = ~0.06; 0.08 for headroom
+  served_model_name: "command"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/command.md"

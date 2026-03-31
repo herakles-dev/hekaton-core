@@ -1,0 +1,506 @@
+{
+  "title": "Hekaton War Room — GH200 Observability",
+  "uid": "hekaton-war-room-v1",
+  "version": 1,
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "tags": ["hekaton", "gh200", "war-room", "inference"],
+  "description": "GH200 War Room: HBM3e budget, SM utilization, KV cache hit rates, LPDDR5X swap, Grace CPU, tokens/sec, mission tracking, and alert status.",
+  "panels": [
+
+    {
+      "id": 1,
+      "title": "HBM3e Memory Usage",
+      "description": "GPU framebuffer (HBM3e) used vs 96 GB total. Red zone above 85 GB. Nominal 3-model load: ~89.4 GB.",
+      "type": "gauge",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true,
+        "minVizWidth": 75,
+        "minVizHeight": 75
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decgbytes",
+          "min": 0,
+          "max": 96,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 77 },
+              { "color": "orange", "value": 85 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "color": { "mode": "thresholds" },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "DCGM_FI_DEV_FB_USED / 1024",
+          "legendFormat": "HBM3e Used (GB)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+
+    {
+      "id": 2,
+      "title": "GPU SM Utilization %",
+      "description": "GPU streaming multiprocessor utilization over time. Should be >60% during active inference (G5 criterion).",
+      "type": "timeseries",
+      "gridPos": { "x": 6, "y": 0, "w": 9, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 10 },
+              { "color": "green", "value": 60 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "DCGM_FI_DEV_GPU_UTIL",
+          "legendFormat": "SM Utilization %",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "DCGM_FI_PROF_PIPE_TENSOR_ACTIVE * 100",
+          "legendFormat": "Tensor Pipe Active %",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "id": 3,
+      "title": "vLLM KV Cache Hit Rate — All Models",
+      "description": "KV cache utilization per persona model. High utilization (>95%) triggers preemptions. Target: prefix cache reuse keeping utilization <90%.",
+      "type": "timeseries",
+      "gridPos": { "x": 15, "y": 0, "w": 9, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.85 },
+              { "color": "red", "value": 0.95 }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Architect (70B)" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FF6B6B", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Sapper (32B)" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#4ECDC4", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Auditor (14B)" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FFE66D", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Scribe (7B)" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#A8E6CF", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "vllm:gpu_cache_usage_perc{job=\"vllm_architect\"}",
+          "legendFormat": "Architect (70B)",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "vllm:gpu_cache_usage_perc{job=\"vllm_sapper\"}",
+          "legendFormat": "Sapper (32B)",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "vllm:gpu_cache_usage_perc{job=\"vllm_auditor\"}",
+          "legendFormat": "Auditor (14B)",
+          "refId": "C"
+        },
+      ]
+    },
+
+    {
+      "id": 4,
+      "title": "LPDDR5X Memory Usage",
+      "description": "Unified memory (LPDDR5X, 528 GB) used for KV cache overflow, debate context buffers, and SITREP accumulation via NVLink-C2C.",
+      "type": "gauge",
+      "gridPos": { "x": 0, "y": 8, "w": 6, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decgbytes",
+          "min": 0,
+          "max": 528,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 300 },
+              { "color": "orange", "value": 450 },
+              { "color": "red", "value": 500 }
+            ]
+          },
+          "color": { "mode": "thresholds" },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "node_memory_MemTotal_bytes / 1e9 - node_memory_MemAvailable_bytes / 1e9",
+          "legendFormat": "LPDDR5X Used (GB)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+
+    {
+      "id": 5,
+      "title": "Grace CPU Per-Core Utilization",
+      "description": "Heatmap of all 72 Grace ARM CPU cores. Cores 0-63: executor sandbox. Cores 64-68: monitoring sidecars. Cores 69-71: ZMQ broker + OS.",
+      "type": "heatmap",
+      "gridPos": { "x": 6, "y": 8, "w": 9, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "calculate": false,
+        "yAxis": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "color": {
+          "scheme": "Oranges",
+          "exponent": 0.5,
+          "fill": "dark-orange",
+          "mode": "scheme",
+          "steps": 64
+        },
+        "tooltip": { "show": true, "yHistogram": false },
+        "legend": { "show": true },
+        "exemplars": { "color": "rgba(255,0,255,0.7)" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "scaleDistribution": { "type": "linear" },
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false }
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "1 - rate(node_cpu_seconds_total{mode=\"idle\"}[1m])",
+          "legendFormat": "Core {{cpu}}",
+          "refId": "A",
+          "format": "time_series"
+        }
+      ]
+    },
+
+    {
+      "id": 6,
+      "title": "Tokens/sec Per Model",
+      "description": "Inference throughput per persona model. Sapper (32B) target: >100 tok/s. Derived from vLLM generation_tokens_total rate.",
+      "type": "timeseries",
+      "gridPos": { "x": 15, "y": 8, "w": 9, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Architect (70B) tok/s" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FF6B6B", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Sapper (32B) tok/s" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#4ECDC4", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Auditor (14B) tok/s" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FFE66D", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Scribe (7B) tok/s" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#A8E6CF", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "rate(vllm:generation_tokens_total{job=\"vllm_architect\"}[1m])",
+          "legendFormat": "Architect (70B) tok/s",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "rate(vllm:generation_tokens_total{job=\"vllm_sapper\"}[1m])",
+          "legendFormat": "Sapper (32B) tok/s",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "rate(vllm:generation_tokens_total{job=\"vllm_auditor\"}[1m])",
+          "legendFormat": "Auditor (14B) tok/s",
+          "refId": "C"
+        },
+      ]
+    },
+
+    {
+      "id": 7,
+      "title": "Active Missions",
+      "description": "Currently running War Room missions (G5 criterion: 3 concurrent). Also shows pass/fail counts and queue depth.",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 16, "w": 6, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "green", "value": 2 }
+            ]
+          },
+          "color": { "mode": "thresholds" },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "PASS" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } },
+              { "id": "unit", "value": "short" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "FAIL" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Queue Depth" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "hekaton_active_missions",
+          "legendFormat": "Active",
+          "refId": "A",
+          "instant": true
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "hekaton_missions_total{status=\"pass\"}",
+          "legendFormat": "PASS",
+          "refId": "B",
+          "instant": true
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "hekaton_missions_total{status=\"fail\"}",
+          "legendFormat": "FAIL",
+          "refId": "C",
+          "instant": true
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "hekaton_queue_depth",
+          "legendFormat": "Queue Depth",
+          "refId": "D",
+          "instant": true
+        }
+      ]
+    },
+
+    {
+      "id": 8,
+      "title": "Alert Status",
+      "description": "Active Prometheus alert rules. Green = all clear. Any firing alerts surface here. Thresholds: HBM3e >90GB critical, SM <10% warning, KV miss >50% warning, container restarts >3 critical, Grace CPU >90% warning.",
+      "type": "alertlist",
+      "gridPos": { "x": 6, "y": 16, "w": 18, "h": 6 },
+      "options": {
+        "maxItems": 20,
+        "sortOrder": 1,
+        "dashboardAlerts": false,
+        "alertName": "",
+        "dashboardTitle": "",
+        "tags": [],
+        "stateFilter": {
+          "ok": true,
+          "paused": true,
+          "no_data": true,
+          "execution_error": true,
+          "alerting": true,
+          "pending": true
+        },
+        "groupBy": ["severity"],
+        "groupMode": "default",
+        "viewMode": "list"
+      },
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }
+    }
+
+  ],
+
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROMETHEUS",
+        "type": "datasource",
+        "pluginId": "prometheus",
+        "label": "Prometheus",
+        "current": { "selected": true, "text": "Prometheus", "value": "Prometheus" },
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false
+      }
+    ]
+  },
+
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+
+  "links": [],
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "liveNow": false,
+  "weekStart": ""
+}

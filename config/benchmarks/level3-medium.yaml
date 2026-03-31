@@ -1,0 +1,87 @@
+# Level 3: Medium
+# Database + multiple endpoints or stateful middleware. No external services (Redis, MongoDB).
+# SQLite only for persistence. Tests that the model can wire persistence to API correctly.
+level: 3
+name: "Medium"
+description: "Applications with SQLite persistence, multiple related endpoints, or stateful middleware. Validates ORM/raw DB usage, multi-endpoint routing, and integration test patterns."
+missions:
+  - id: "L3-PY-001"
+    name: "Flask CRUD with SQLite"
+    goal: "Build a Flask REST API for a task manager with SQLite database using Flask-SQLAlchemy. Endpoints: POST /tasks (create), GET /tasks (list all), GET /tasks/<id> (get one), PUT /tasks/<id> (update), DELETE /tasks/<id> (delete). Task model has: id, title, description, completed (boolean), created_at. Use DATABASE_URL env var. Write pytest tests for all CRUD operations. Files: app.py, models.py, tests/test_app.py"
+    language: python
+    difficulty: 3
+    expected_files:
+      - "app.py"
+      - "models.py"
+      - "tests/test_app.py"
+    tags: [python, flask, sqlite, crud, orm]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L3-PY-002"
+    name: "JWT Auth API"
+    goal: "Build a Flask REST API with JWT authentication. Endpoints: POST /register (username, password), POST /login (returns JWT token), GET /protected (requires valid JWT, returns user info). Use PyJWT and bcrypt. Hash passwords with bcrypt. Store users in SQLite via Flask-SQLAlchemy. Write pytest tests for registration, login, and protected endpoint access (with and without token). Files: app.py, models.py, auth.py, tests/test_auth.py"
+    language: python
+    difficulty: 3
+    expected_files:
+      - "app.py"
+      - "models.py"
+      - "auth.py"
+      - "tests/test_auth.py"
+    tags: [python, flask, jwt, auth, bcrypt]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L3-PY-003"
+    name: "URL Shortener"
+    goal: "Build a Flask URL shortener with SQLite. Endpoints: POST /shorten (accepts {\"url\": \"...\"}, returns {\"short_code\": \"abc123\", \"short_url\": \"/abc123\"}), GET /<short_code> (redirects to original URL), GET /stats/<short_code> (returns click count). Generate random 6-char codes. Store in SQLite. Write pytest tests. Files: app.py, models.py, tests/test_app.py"
+    language: python
+    difficulty: 3
+    expected_files:
+      - "app.py"
+      - "models.py"
+      - "tests/test_app.py"
+    tags: [python, flask, sqlite, redirects]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L3-JS-001"
+    name: "Express CRUD with SQLite"
+    goal: "Build an Express.js REST API for a notes app using better-sqlite3 (or sqlite3 package). Endpoints: POST /notes, GET /notes, GET /notes/:id, PUT /notes/:id, DELETE /notes/:id. Note model: id, title, content, created_at. Initialize DB schema on startup. Write Jest+supertest tests for all operations. Files: app.js, db.js, tests/app.test.js"
+    language: node
+    difficulty: 3
+    expected_files:
+      - "app.js"
+      - "db.js"
+      - "tests/app.test.js"
+    tags: [node, express, crud, sqlite]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L3-JS-002"
+    name: "Rate Limiter Middleware"
+    goal: "Build an Express.js rate limiter middleware that limits requests per IP. Configuration: max requests per window, window duration in seconds. Store counts in memory (Map). When limit exceeded, return 429 with {\"error\": \"Too many requests\", \"retryAfter\": N}. Include cleanup of expired entries. Write Jest+supertest tests verifying rate limiting works. Files: app.js, rateLimiter.js, tests/rateLimiter.test.js"
+    language: node
+    difficulty: 3
+    expected_files:
+      - "app.js"
+      - "rateLimiter.js"
+      - "tests/rateLimiter.test.js"
+    tags: [node, express, middleware, rate-limiting]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L3-JS-003"
+    name: "Express Middleware Chain"
+    goal: "Build an Express.js middleware chain: (1) request logger that logs method, path, status, duration to console, (2) input validator that rejects requests with missing required fields (configurable per route), (3) error handler that catches errors and returns JSON {\"error\": message, \"status\": code}. Write Jest+supertest tests for each middleware. Files: app.js, middleware/logger.js, middleware/validator.js, middleware/errorHandler.js, tests/middleware.test.js"
+    language: node
+    difficulty: 3
+    expected_files:
+      - "app.js"
+      - "middleware/logger.js"
+      - "middleware/validator.js"
+      - "middleware/errorHandler.js"
+      - "tests/middleware.test.js"
+    tags: [node, express, middleware, logging, validation]
+    timeout_override: null
+    memory_override: null

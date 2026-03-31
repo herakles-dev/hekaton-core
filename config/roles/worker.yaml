@@ -1,0 +1,20 @@
+name: worker
+description: "General-purpose swarm participant for auxiliary tasks that support the core debate loop. Handles documentation generation, dependency analysis, test execution review, and file operations with typed structured output."
+capabilities:
+  - dependency_analysis
+  - documentation
+  - file_review
+output_format: structured_json
+receives_from:
+  - command
+  - runner
+sends_to:
+  - sapper
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: true
+trigger_conditions:
+  - complex_imports
+  - multi_file_coordination

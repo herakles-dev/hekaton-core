@@ -1,0 +1,21 @@
+name: researcher
+description: "Pre-mission intelligence agent. Searches Athenaeum research library and documentation to find relevant patterns, API references, and known pitfalls. Output is injected as context into the Sapper's prompt to reduce hallucination."
+capabilities:
+  - athenaeum_search
+  - api_reference
+  - pattern_lookup
+output_format: research_brief
+receives_from:
+  - architect
+  - runner
+sends_to:
+  - sapper
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: true
+trigger_conditions:
+  - knowledge_error
+  - import_error
+  - api_misuse

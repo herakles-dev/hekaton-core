@@ -1,0 +1,19 @@
+name: sapper_secondary
+description: "Secondary code generation lane for simpler parallel tasks. Identical capabilities to primary Sapper but runs on lighter-weight models in a separate debate lane with its own auditor."
+capabilities:
+  - code_generation
+  - test_writing
+  - multi_file_output
+  - revision
+output_format: multi_file
+receives_from:
+  - auditor_secondary
+  - runner
+sends_to:
+  - auditor_secondary
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: false
+trigger_conditions: []

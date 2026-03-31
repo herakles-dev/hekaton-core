@@ -1,0 +1,118 @@
+# Prometheus configuration for Hekaton War Room observability stack.
+#
+# Scrape targets:
+#   :9400  — DCGM-Exporter (GPU HBM3e, SM util, NVLink, thermal, power)
+#   :8000  — vLLM Architect (Llama-3.3-70B-Instruct AWQ-INT4)
+#   :8001  — vLLM Sapper    (Qwen2.5-Coder-32B-Instruct AWQ-INT4)
+#   :8002  — vLLM Auditor   (Qwen2.5-Coder-14B-Instruct AWQ-INT4)
+#   [8003 removed — Scribe deprecated Sprint 17; SITREP compiled by referee]
+#   :9401  — Hekaton app_metrics sidecar (missions, debate rounds, SITREP quality)
+#   :9100  — node-exporter (Grace CPU per-core, LPDDR5X, OS-level metrics)
+#
+# vLLM and app_metrics are host-bound processes reached via host.docker.internal.
+# DCGM is on the hekaton-monitoring Docker network (service name: dcgm-exporter).
+#
+# Alert rules are loaded from alerts.yml.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+  external_labels:
+    cluster: gh200-war-room
+    environment: hekaton
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers: []  # Alertmanager not deployed; alerts visible in Prometheus UI.
+
+scrape_configs:
+
+  # --------------------------------------------------------------------------
+  # Prometheus self-monitoring
+  # --------------------------------------------------------------------------
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+    scrape_interval: 30s
+
+  # --------------------------------------------------------------------------
+  # DCGM-Exporter — GPU hardware telemetry
+  # Reached via Docker bridge network (service name resolves within compose).
+  # --------------------------------------------------------------------------
+  - job_name: dcgm_exporter
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["dcgm-exporter:9400"]
+        labels:
+          hardware: gh200
+          component: gpu
+
+  # --------------------------------------------------------------------------
+  # vLLM inference engines (3 models, ports 8000-8002)
+  # vLLM exposes /metrics at each serving port with OpenAI-compatible server.
+  # Reached via host.docker.internal (host.docker.internal defined in compose).
+  # Labels identify which War Room persona each engine serves.
+  # --------------------------------------------------------------------------
+  - job_name: vllm_architect
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+        labels:
+          persona: architect
+          model: llama-3.3-70b-instruct-awq-int4
+          hbm3e_budget_gb: "35"
+
+  - job_name: vllm_sapper
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["host.docker.internal:8001"]
+        labels:
+          persona: sapper
+          model: qwen2.5-coder-32b-instruct-awq-int4
+          hbm3e_budget_gb: "16"
+
+  - job_name: vllm_auditor
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["host.docker.internal:8002"]
+        labels:
+          persona: auditor
+          model: qwen2.5-coder-14b-instruct-awq-int4
+          hbm3e_budget_gb: "7"
+
+  # vllm_scribe removed — Scribe (Qwen2.5-7B) deprecated Sprint 17.
+  # Port 8003 no longer in use. SITREP compilation handled by referee.
+
+  # --------------------------------------------------------------------------
+  # Hekaton application metrics sidecar
+  # Exports: missions, debate rounds, SITREP quality, queue depth, HBM3e (app view)
+  # Runs on Grace CPU core 66; serves /metrics on :9401.
+  # --------------------------------------------------------------------------
+  - job_name: hekaton_app_metrics
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["host.docker.internal:9401"]
+        labels:
+          component: war-room-app
+
+  # --------------------------------------------------------------------------
+  # Node-exporter — Grace CPU per-core, LPDDR5X, OS metrics
+  # Optional: only scraped if node-exporter is running.
+  # Scrape interval 30s (lower-frequency OS metrics).
+  # --------------------------------------------------------------------------
+  - job_name: node_exporter
+    metrics_path: /metrics
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+        labels:
+          component: grace-cpu
+    # If node-exporter is not running, Prometheus marks it as DOWN but does not crash.

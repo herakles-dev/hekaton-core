@@ -1,0 +1,19 @@
+name: architect
+description: "Mission planner and task router. Translates C2 directives into precise, testable task specifications for the Sapper. Defines success criteria so the Auditor can evaluate objectively."
+capabilities:
+  - task_decomposition
+  - project_planning
+  - language_detection
+output_format: structured_json
+receives_from:
+  - orchestrator
+sends_to:
+  - researcher
+  - sapper
+  - command
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: false
+trigger_conditions: []

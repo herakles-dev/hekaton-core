@@ -1,0 +1,73 @@
+# Hekaton Hybrid LLM Router Configuration
+# 3 local models (Architect, Sapper, Auditor) + Scribe via Gemini Flash API
+# Track 2 (G8) — Router code built Sprint 13. Scribe moved to API-only Sprint 18.
+# API keys via env vars: ANTHROPIC_API_KEY, GEMINI_API_KEY (cp .env.example .env && source .env  # see .env.example
+
+strategy: confidence-first  # "confidence-first" | "cost-first" | "latency-first" | "quality-first"
+
+providers:
+  local:
+    engine: vllm
+    models:
+      - id: "ibnzterrell/Meta-Llama-3.3-70B-Instruct-AWQ-INT4"
+        roles: [architect]
+        cost_per_1k_tokens: 0.0
+        max_context: 4096
+      - id: "Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+        roles: [sapper]
+        cost_per_1k_tokens: 0.0
+        max_context: 4096
+      - id: "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ"
+        roles: [auditor]
+        cost_per_1k_tokens: 0.0
+        max_context: 4096
+  api:
+    engine: litellm
+    # API keys from env: ANTHROPIC_API_KEY, GEMINI_API_KEY
+    # Order matters: last model per role wins in router._api_by_role
+    # Gemini listed LAST = preferred (Anthropic has no credits as of 2026-03-22)
+    models:
+      # Anthropic (disabled until credits added)
+      - id: "claude-sonnet-4-6"
+        roles: [sapper, auditor]
+        cost_per_1k_input: 0.003
+        cost_per_1k_output: 0.015
+        max_context: 200000
+        tier: primary
+        enabled: false
+      - id: "claude-haiku-4-5-20251001"
+        roles: [sapper, auditor, architect]
+        cost_per_1k_input: 0.00025
+        cost_per_1k_output: 0.00125
+        max_context: 200000
+        tier: budget
+        enabled: false
+      # Gemini (active — listed last so they win per-role lookup)
+      - id: "gemini/gemini-2.5-pro"
+        roles: [sapper, auditor, architect]
+        cost_per_1k_input: 0.00125
+        cost_per_1k_output: 0.005
+        max_context: 1000000
+        tier: primary
+      - id: "gemini/gemini-2.5-flash"
+        roles: [sapper, auditor, architect, scribe]
+        cost_per_1k_input: 0.00015
+        cost_per_1k_output: 0.0006
+        max_context: 1000000
+        tier: budget
+
+escalation:
+  trigger_on: auditor_score_below
+  trigger_threshold: 0.50
+  cooldown_missions: 3
+
+calibration:
+  data_path: "war-room-gh200/router/calibration_dataset.json"
+  complexity_threshold: 0.65  # Route to API above this
+  min_local_pass_rate: 0.60   # Escalate if local PASS rate below this
+
+metrics:
+  track_cost: true
+  track_latency: true
+  track_quality: true
+  report_interval_missions: 10

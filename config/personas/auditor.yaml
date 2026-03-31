@@ -1,0 +1,25 @@
+name: auditor
+role: reviewer
+description: "Reviews code + real execution results; finds logic flaws; issues evidence-based PASS/FAIL"
+model:
+  primary: "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ"
+  fallback: "claude-sonnet-4-20250514"
+  quantization: AWQ-INT4
+  max_tokens: 1024
+  temperature: 0.2
+  max_model_len: 4096  # Sprint 17: no cpu-offload (broken v0.18), enforce-eager, util 0.14
+scope:
+  produces: ["verdict", "score", "justification", "feedback", "execution_review"]
+  cannot_produce: ["code", "sitrep"]
+zmq:
+  receives_from: ["sapper"]
+  sends_to: ["sapper", "referee"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8002
+  gpu_memory_utilization: 0.14  # Sprint 17 validated (2026-03-23): ~14.5 GiB, no cpu-offload (broken v0.18)
+  served_model_name: "auditor"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/auditor.md"
+rubric_file: "war-room-gh200/agents/auditor_rubric.yaml"

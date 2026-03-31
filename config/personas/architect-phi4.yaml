@@ -1,0 +1,25 @@
+# Formation A: Phi-4 reasoning specialist (Sprint 23)
+name: architect-phi4
+role: planner
+description: "Decomposes project goals into tasks, defines success criteria and test strategies"
+model:
+  primary: "stelterlab/phi-4-AWQ"
+  fallback: "microsoft/Phi-4"
+  quantization: AWQ-INT4
+  max_tokens: 1024
+  temperature: 0.2
+  max_model_len: 16384  # Phi-4 supports 16K native; tiered context: 16K for core debate models
+scope:
+  produces: ["task_plan", "success_criteria", "project_decomposition", "test_strategy"]
+  cannot_produce: ["code", "verdict", "sitrep"]
+zmq:
+  receives_from: ["orchestrator"]
+  sends_to: ["sapper"]
+  socket_type: "PUSH"
+vllm:
+  port: 8000
+  gpu_memory_utilization: 0.12  # 14B AWQ ~10GB on 97.8GB = ~0.10; 0.12 for headroom
+  served_model_name: "architect"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/architect.md"

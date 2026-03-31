@@ -1,0 +1,22 @@
+name: command
+description: "Meta-coordinator for multi-task projects. Receives high-level missions and dispatches ordered sub-tasks to the build, verify, reason, execute, and research layers. Monitors progress and escalates when stuck."
+capabilities:
+  - phase_orchestration
+  - task_routing
+  - progress_monitoring
+output_format: structured_json
+receives_from:
+  - orchestrator
+sends_to:
+  - sapper
+  - worker
+  - reasoner
+  - executor
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: true
+trigger_conditions:
+  - multi_task_project
+  - "task_count >= 3"

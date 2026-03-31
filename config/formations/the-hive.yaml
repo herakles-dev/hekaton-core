@@ -1,0 +1,176 @@
+# Formation C: "The Hive" — 14 instances, ~43GB, maximum autonomy (Sprint 23)
+# True black-box configuration for multi-day, unsupervised operation
+# A local Command model replaces Claude as PM — full local orchestration
+# Select via: HEKATON_FORMATION=the-hive
+
+name: the-hive
+version: "1.0.0"
+description: "14-instance layered swarm: Command orchestrates Build, Verify, Reason, Execute, Research layers"
+
+# Layered topology: Command dispatches to all layers, results flow back
+topology: "command->[build_1,build_2]->[verify_1,verify_2]->build_1(loop)"
+
+personas:
+  # --- Command Layer ---
+  command:
+    role: commander
+    config: "config/personas/command-qwen9b.yaml"
+    position: entry
+    instance_count: 1
+    port_start: 8050
+    produces: [mission_plan, task_assignment, progress_report, escalation_decision]
+    consumes: [directive, build_result, verify_result, reasoning_output, research_output]
+
+  # --- Build Layer (parallel code generation) ---
+  build_1:
+    role: builder
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8001
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+
+  build_2:
+    role: builder
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8010
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+
+  # --- Verify Layer (consensus verification) ---
+  verify_1:
+    role: reviewer
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8002
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  verify_2:
+    role: reviewer
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8011
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  # --- Reason Layer (parallel sub-problem solving for Command) ---
+  reasoner_1:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8030
+    produces: [analysis, reasoning, sub_solution, test_strategy]
+    consumes: [sub_problem]
+
+  reasoner_2:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8031
+    produces: [analysis, reasoning, sub_solution, test_strategy]
+    consumes: [sub_problem]
+
+  reasoner_3:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8032
+    produces: [analysis, reasoning, sub_solution, test_strategy]
+    consumes: [sub_problem]
+
+  reasoner_4:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8033
+    produces: [analysis, reasoning, sub_solution, test_strategy]
+    consumes: [sub_problem]
+
+  # --- Execute Layer (tool-calling agents) ---
+  executor_1:
+    role: executor
+    config: "config/personas/executor-llama3b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8040
+    produces: [tool_result, test_output, file_check]
+    consumes: [tool_request]
+
+  executor_2:
+    role: executor
+    config: "config/personas/executor-llama3b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8041
+    produces: [tool_result, test_output, file_check]
+    consumes: [tool_request]
+
+  # --- Research Layer (Athenaeum integration) ---
+  research:
+    role: researcher
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8060
+    produces: [documentation_lookup, api_reference, similar_solution, benchmark_data]
+    consumes: [research_query]
+
+  # --- API Escalation + Compression ---
+  # Gemini 2.5 Pro: hard problems the local swarm can't solve (router G8 decides)
+  # Gemini 2.5 Flash: SITREP compilation, context compression
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+  consensus:
+    enabled: true
+    mode: unanimous
+    auditor_count: 2
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"  # Pro for hard problems
+  trigger: complexity_threshold
+  threshold: 0.85  # Very high — The Hive handles most tasks locally
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.44
+  estimated_vram_gb: 43
+  headroom_gb: 53
+  breakdown:
+    command_qwen9b: 6        # 1x Qwen3.5-9B AWQ
+    build_x2: 10             # 2x Qwen2.5-Coder-7B AWQ @ 5GB each
+    verify_x2: 10            # 2x DeepSeek-R1-Distill-7B AWQ @ 5GB each
+    reasoner_x4: 10          # 4x Phi-4-mini 3.8B @ 2.5GB each
+    executor_x2: 4           # 2x Llama-3.2-3B FP16 @ 2GB each
+    research_qwen4b: 3       # 1x Qwen3.5-4B
+    kv_cache_reserve: 10     # Generous — 53GB total headroom
+
+tags: [formation-c, hive, many-models, autonomous, layered, code-build]
+min_personas: 10
+max_personas: 14

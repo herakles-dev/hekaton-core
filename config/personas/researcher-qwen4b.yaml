@@ -1,0 +1,32 @@
+# Research agent: Qwen3.5-4B — Athenaeum search + documentation lookup (Track 3, Phase 3)
+name: researcher
+role: researcher
+description: "Pre-mission intelligence: searches Athenaeum research library and documentation before Sapper codes. Reduces hallucination by grounding code generation in real references."
+model:
+  primary: "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+  fallback: "Qwen/Qwen3.5-4B"
+  quantization: auto
+  max_tokens: 1024
+  temperature: 0.2
+  max_model_len: 8192
+scope:
+  produces: ["documentation_lookup", "api_reference", "similar_solution", "benchmark_data", "library_usage"]
+  cannot_produce: ["code", "verdict", "sitrep", "task_plan"]
+zmq:
+  receives_from: ["architect", "command"]
+  sends_to: ["sapper"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8060
+  gpu_memory_utilization: 0.04
+  served_model_name: "researcher"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/researcher.md"
+athenaeum:
+  enabled: true
+  api_url: "http://localhost:8140"
+  default_libraries: [113, 115]  # architecture + small-models-research
+  search_mode: "hybrid"
+  max_results: 5
+  context_budget_tokens: 500

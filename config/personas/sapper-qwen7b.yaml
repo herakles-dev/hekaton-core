@@ -1,0 +1,25 @@
+# Formation A: Qwen2.5-Coder-7B — 88.4% HumanEval at 1/5 VRAM (Sprint 23)
+name: sapper-qwen7b
+role: builder
+description: "Generates multi-file applications with tests; revises on Auditor feedback and execution results"
+model:
+  primary: "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ"
+  fallback: "claude-sonnet-4-20250514"
+  quantization: AWQ-INT4
+  max_tokens: 4096  # Multi-file game output: 10-14 files need ~16KB+ of code
+  temperature: 0.2
+  max_model_len: 16384  # Qwen2.5-Coder-7B supports 32K native; tiered context: 16K for core debate models
+scope:
+  produces: ["code", "tests", "project_files", "setup_scripts"]
+  cannot_produce: ["verdict", "sitrep"]
+zmq:
+  receives_from: ["architect"]
+  sends_to: ["auditor"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8001
+  gpu_memory_utilization: 0.08  # 7B AWQ ~5GB on 97.8GB = ~0.05; 0.08 for headroom
+  served_model_name: "sapper"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/sapper.md"

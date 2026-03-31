@@ -1,0 +1,100 @@
+# Level 5: Full-stack
+# Cross-concern, multi-module integration. Multiple interacting services or subsystems,
+# server-rendered HTML + API, microservice communication, or complex pub/sub architecture.
+# Tests that the model can architect and integrate a complete small system end-to-end.
+level: 5
+name: "Full-stack"
+description: "Complete systems spanning multiple concerns: multi-service apps, server-rendered HTML + API backend, CLI + REST pairing, or in-process message brokers. Validates architectural coherence and full integration correctness."
+missions:
+  - id: "L5-PY-001"
+    name: "Flask App with Templates"
+    goal: "Build a Flask web application with Jinja2 templates and SQLite. Features: user registration/login (session-based), todo list CRUD (each user sees only their todos), HTML templates for: login page, register page, todo list page. Use Flask-Login for session management. Write pytest tests for all routes and auth flows. Files: app.py, models.py, auth.py, templates/login.html, templates/register.html, templates/todos.html, tests/test_app.py"
+    language: python
+    difficulty: 5
+    expected_files:
+      - "app.py"
+      - "models.py"
+      - "auth.py"
+      - "templates/login.html"
+      - "templates/register.html"
+      - "templates/todos.html"
+      - "tests/test_app.py"
+    tags: [python, flask, jinja2, session-auth, templates, crud]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L5-PY-002"
+    name: "REST API + CLI Client"
+    goal: "Build two components: (1) A Flask REST API for a bookmark manager (CRUD for bookmarks with title, url, tags), (2) A CLI client using argparse+requests that talks to the API (add, list, search, delete commands). The CLI should work against the running API. Write pytest tests for both the API and the CLI (mock the API for CLI tests). Files: api/app.py, api/models.py, cli/client.py, tests/test_api.py, tests/test_cli.py"
+    language: python
+    difficulty: 5
+    expected_files:
+      - "api/app.py"
+      - "api/models.py"
+      - "cli/client.py"
+      - "tests/test_api.py"
+      - "tests/test_cli.py"
+    tags: [python, flask, cli, argparse, requests, multi-component]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L5-PY-003"
+    name: "Microservice Pair"
+    goal: "Build two Flask microservices that communicate: (1) User Service: CRUD for users with SQLite, (2) Task Service: CRUD for tasks, each task has a user_id. Task Service validates user_id exists by calling User Service's GET /users/<id> endpoint. Write pytest tests for both services. For Task Service tests, mock the User Service responses. Files: user_service/app.py, user_service/models.py, task_service/app.py, task_service/models.py, tests/test_user_service.py, tests/test_task_service.py"
+    language: python
+    difficulty: 5
+    expected_files:
+      - "user_service/app.py"
+      - "user_service/models.py"
+      - "task_service/app.py"
+      - "task_service/models.py"
+      - "tests/test_user_service.py"
+      - "tests/test_task_service.py"
+    tags: [python, flask, microservices, mocking, inter-service]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L5-JS-001"
+    name: "Express + HTML Dashboard"
+    goal: "Build an Express.js server with server-rendered HTML pages (using template literals, no React). Features: login page (POST /login), dashboard page showing stats (GET /dashboard), API endpoints for data (GET /api/stats, POST /api/data). Use express.static for a CSS file. Session management with express-session. Write Jest+supertest tests. Files: app.js, routes/auth.js, routes/api.js, routes/pages.js, public/style.css, tests/app.test.js"
+    language: node
+    difficulty: 5
+    expected_files:
+      - "app.js"
+      - "routes/auth.js"
+      - "routes/api.js"
+      - "routes/pages.js"
+      - "public/style.css"
+      - "tests/app.test.js"
+    tags: [node, express, session, server-render, static-files]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L5-JS-002"
+    name: "Full REST API"
+    goal: "Build a complete Express.js REST API with: JWT authentication, input validation, error handling middleware, request logging, pagination (GET /items?page=1&limit=10), search (GET /items?search=term), sorting (GET /items?sort=name&order=asc). Use in-memory storage (Map/Array). Write comprehensive Jest+supertest tests covering auth, validation, pagination, search, sort, and error cases. Files: app.js, middleware/auth.js, middleware/validate.js, middleware/errorHandler.js, routes/items.js, tests/app.test.js"
+    language: node
+    difficulty: 5
+    expected_files:
+      - "app.js"
+      - "middleware/auth.js"
+      - "middleware/validate.js"
+      - "middleware/errorHandler.js"
+      - "routes/items.js"
+      - "tests/app.test.js"
+    tags: [node, express, jwt, pagination, search, sort, in-memory]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L5-JS-003"
+    name: "Pub/Sub Message Broker"
+    goal: "Build a Node.js in-memory message broker with: topics (create, delete, list), publishers (publish message to topic), subscribers (subscribe to topic, receive messages), message persistence (last N messages per topic), dead letter queue for failed deliveries. Write comprehensive Jest tests covering all pub/sub scenarios including edge cases. Files: broker.js, topic.js, tests/broker.test.js"
+    language: node
+    difficulty: 5
+    expected_files:
+      - "broker.js"
+      - "topic.js"
+      - "tests/broker.test.js"
+    tags: [node, pub-sub, messaging, in-memory, dead-letter-queue]
+    timeout_override: null
+    memory_override: null

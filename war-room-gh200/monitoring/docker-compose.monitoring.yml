@@ -1,0 +1,141 @@
+# Hekaton Monitoring Stack — Docker Compose
+#
+# Deploys DCGM-Exporter + Prometheus + Grafana on GH200 for War Room observability.
+# DCGM exporter covers GPU hardware telemetry (HBM3e, SM util, NVLink, temp, power).
+# Prometheus scrapes DCGM + vLLM + app_metrics sidecar. Grafana visualises all panels.
+#
+# Usage:
+#   cp .env.example .env && source .env  # see .env.example
+#   docker compose -f war-room-gh200/monitoring/docker-compose.monitoring.yml up -d
+#
+# Prerequisites:
+#   - NVIDIA drivers + nvidia-container-toolkit installed on host
+#   - vLLM 3-model War Room already running on ports 8000-8002
+#   - app_metrics sidecar already running on port 9401
+#
+# Note: DCGM exporter requires --cap-add SYS_ADMIN to access hardware counters.
+#       All services share the hekaton-monitoring bridge network.
+#       vLLM endpoints are reached via host networking (extra_hosts: host-gateway).
+
+version: "3.9"
+
+networks:
+  hekaton-monitoring:
+    name: hekaton-monitoring
+    driver: bridge
+
+volumes:
+  prometheus-data:
+    name: hekaton-prometheus-data
+  grafana-data:
+    name: hekaton-grafana-data
+
+services:
+
+  # --------------------------------------------------------------------------
+  # DCGM-Exporter — GPU hardware telemetry (HBM3e, SM util, NVLink, power)
+  # Pinned to Grace CPU core 65 (see research/31 for NUMA allocation).
+  # Validated image: nvcr.io/nvidia/k8s/dcgm-exporter:4.5.2-4.8.1-distroless
+  # ARM64 multi-arch — GH200 compatible.
+  # --------------------------------------------------------------------------
+  dcgm-exporter:
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.5.2-4.8.1-distroless
+    container_name: hekaton-dcgm-exporter
+    restart: unless-stopped
+    networks:
+      - hekaton-monitoring
+    ports:
+      - "9400:9400"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    cap_add:
+      - SYS_ADMIN
+    cpuset: "65"
+    volumes:
+      - ./custom-collectors.csv:/etc/dcgm-exporter/custom-collectors.csv:ro
+    command: ["-f", "/etc/dcgm-exporter/custom-collectors.csv"]
+    environment:
+      - DCGM_EXPORTER_LISTEN=:9400
+      - DCGM_EXPORTER_KUBERNETES=false
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9400/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # --------------------------------------------------------------------------
+  # Prometheus — metrics aggregation and alerting
+  # Scrapes DCGM (:9400), vLLM (:8000-8002), app_metrics (:9401),
+  # node-exporter (:9100 if present).
+  # Extra hosts allow reaching host-bound services from bridge network.
+  # --------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: hekaton-prometheus
+    restart: unless-stopped
+    networks:
+      - hekaton-monitoring
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"
+      - "--web.enable-admin-api"
+    depends_on:
+      dcgm-exporter:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # --------------------------------------------------------------------------
+  # Grafana — visualisation and alerting UI
+  # Default credentials: admin / hekaton-monitor (change on first login).
+  # Dashboard auto-provisioned from grafana-dashboard.json.
+  # --------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: hekaton-grafana
+    restart: unless-stopped
+    networks:
+      - hekaton-monitoring
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana-provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana-provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana-dashboard.json:/var/lib/grafana/dashboards/war-room.json:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=hekaton-monitor
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/war-room.json
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

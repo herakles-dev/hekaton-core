@@ -1,0 +1,76 @@
+# War Room Quantization Configuration — Locked 2026-03-18
+# All models use AWQ-INT4 (native vLLM support, no custom kernels required)
+# Total HBM3e budget: ~77 GB / 96 GB available on GH200
+
+personas:
+  architect:
+    name: "The Architect"
+    model: "Llama-3.3-70B-Instruct"
+    hf_repo: "ibnzterrell/Meta-Llama-3.3-70B-Instruct-AWQ-INT4"
+    quantization: "awq"
+    bits: 4
+    group_size: 128
+    estimated_hbm3e_gb: 35
+    dtype: "float16"
+    max_model_len: 8192
+    role: "Task routing, success criteria, strategic planning"
+
+  sapper:
+    name: "The Sapper"
+    model: "Qwen2.5-Coder-32B-Instruct"
+    hf_repo: "Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+    quantization: "awq"
+    bits: 4
+    group_size: 128
+    estimated_hbm3e_gb: 16
+    dtype: "float16"
+    max_model_len: 8192
+    role: "Code generation, exploit chains, artifact production"
+
+  auditor:
+    name: "The Auditor"
+    model: "Qwen2.5-Coder-14B-Instruct"
+    hf_repo: "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ"
+    quantization: "awq"
+    bits: 4
+    group_size: 128
+    estimated_hbm3e_gb: 7
+    dtype: "float16"
+    max_model_len: 8192
+    role: "Adversarial review, PASS/FAIL verdicts, scoring"
+
+  scribe:
+    name: "The Scribe"
+    model: "Qwen2.5-7B-Instruct"
+    hf_repo: "Qwen/Qwen2.5-7B-Instruct-AWQ"
+    quantization: "awq"
+    bits: 4
+    group_size: 128
+    estimated_hbm3e_gb: 4
+    dtype: "float16"
+    max_model_len: 4096
+    role: "Transcript compression, SITREP compilation"
+
+memory_budget:
+  total_hbm3e_gb: 96
+  models_gb: 62
+  kv_cache_runtime_gb: 15
+  used_gb: 77
+  headroom_gb: 19
+
+oom_fallback:
+  description: "Replace Architect if OOM detected during multi-model load"
+  replace: "architect"
+  with:
+    model: "Llama-3.1-8B-Instruct"
+    hf_repo: "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4"
+    estimated_hbm3e_gb: 4
+    savings_gb: 31
+    total_with_fallback_gb: 46
+
+vllm_args:
+  quantization: "awq"
+  enforce_eager: false
+  gpu_memory_utilization: 0.90
+  tensor_parallel_size: 1
+  trust_remote_code: true

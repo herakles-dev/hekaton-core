@@ -1,0 +1,364 @@
+# Formation D-TQ: "Precision Swarm + TurboQuant" — 10 instances, ~80GB, TQ-compressed KV
+# Variant of precision-swarm.yaml with TurboQuant 3-bit KV cache compression.
+# Based on: "TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate"
+# Authors: Zandieh, Daliri, Hadian, Mirrokni (Google) — ICLR 2026
+#
+# VRAM impact:
+#   Baseline KV (FP16):       ~8.93 GB  (all 10 agents at configured contexts)
+#   TQ 3-bit (5.33x ratio):   ~1.68 GB  (7.25 GB freed)
+#   Weights (unchanged):      ~60 GB
+#   Overhead (unchanged):     ~18 GB
+#   Total estimated:          ~80 GB    (was ~87 GB)
+#   Headroom:                 ~16 GB    (was ~9 GB — use for context scaling or model upgrades)
+#
+# Select via: HEKATON_FORMATION=precision-swarm-tq
+# Status: experimental — run turboquant-bench.sh full before committing to production
+
+name: precision-swarm-tq
+version: "1.0.0"
+description: "Formation D + TurboQuant 3-bit KV compression: same 10-model topology, ~7GB freed for context scaling"
+tags: [turboquant, experimental, formation-d, precision-swarm, 10-models, research-augmented, dual-lane, code-build]
+
+# Topology: identical to precision-swarm — only KV cache handling changes
+topology: "architect->researcher->sapper->auditor->sapper(loop)"
+secondary_topology: "sapper_2->auditor_2->sapper_2(loop)"
+
+# --- TurboQuant global defaults ---
+# Per-persona sections can override enabled/bits independently.
+# Backward-compatible: remove this section entirely to disable TQ for all agents.
+turboquant_global:
+  enabled: true
+  key_bits: 3          # Stage 1 MSE bits (b-1 = 2 bits Lloyd-Max + 1 bit QJL)
+  value_bits: 3        # Same as key_bits — symmetric compression
+  algorithm: turboquant_prod   # TurboQuantProd: MSE + QJL correction (unbiased inner products)
+  fallback_fp16: true  # Fall back to FP16 KV if TQ fails (safety net)
+  # Decode-only TQ: apply compression on KV write; reconstruct on attention read.
+  # No Triton kernels required for correctness; GPU kernels used if available.
+  triton_kernels: auto  # auto | force | disable
+
+personas:
+  # --- Primary Architect (Phi-4 14B AWQ) ---
+  # Phi-4: head_dim=128, kv_heads=10, layers=40
+  # KV baseline: ~3.2 GB (16K ctx) → ~0.60 GB TQ-3bit (5.33x)
+  architect:
+    role: architect
+    prompt_tier: large
+    config: "config/personas/architect-phi4.yaml"
+    position: entry
+    instance_count: 1
+    port_start: 8000
+    produces: [task_plan, success_criteria, project_decomposition, research_query]
+    consumes: [directive, reasoning_output]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.60    # ~3.2 GB / 5.33
+      kv_baseline_gb: 3.20
+
+  # --- Primary Sapper (Qwen2.5-Coder-14B AWQ) ---
+  # Qwen2.5-14B: head_dim=128, kv_heads=8, layers=48
+  # KV baseline: ~3.0 GB (16K ctx) → ~0.56 GB TQ-3bit (5.33x)
+  sapper:
+    role: sapper
+    prompt_tier: large
+    config: "config/personas/sapper-qwen7b.yaml"   # model override: Qwen2.5-Coder-14B-Instruct-AWQ
+    position: middle
+    instance_count: 1
+    port_start: 8001
+    produces: [code, tests, project_files, setup_scripts]
+    consumes: [task_plan, verdict, feedback, research_output]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.56    # ~3.0 GB / 5.33
+      kv_baseline_gb: 3.00
+
+  # --- Primary Auditor (DeepSeek-R1-Distill-7B AWQ) ---
+  # DeepSeek-R1-7B: head_dim=128, kv_heads=4, layers=28
+  # KV baseline: ~0.45 GB (8K ctx) → ~0.08 GB TQ-3bit (5.33x)
+  auditor:
+    role: auditor
+    prompt_tier: medium
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8002
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.08    # ~0.45 GB / 5.33
+      kv_baseline_gb: 0.45
+
+  # --- Secondary Builder (Qwen2.5-Coder-7B AWQ) ---
+  # Qwen2.5-7B: head_dim=128, kv_heads=4, layers=28
+  # KV baseline: ~0.9 GB (16K ctx) → ~0.17 GB TQ-3bit (5.33x)
+  sapper_2:
+    role: sapper
+    prompt_tier: medium
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8010
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.17    # ~0.9 GB / 5.33
+      kv_baseline_gb: 0.90
+
+  # --- Secondary Auditor (DeepSeek-R1-Distill-7B AWQ, 4K ctx) ---
+  # KV baseline: ~0.22 GB (4K ctx) → ~0.04 GB TQ-3bit (5.33x)
+  auditor_2:
+    role: auditor
+    prompt_tier: medium
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8011
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.04    # ~0.22 GB / 5.33
+      kv_baseline_gb: 0.22
+
+  # --- Command (Qwen2.5-7B AWQ) ---
+  # KV baseline: ~0.45 GB (8K ctx) → ~0.08 GB TQ-3bit (5.33x)
+  command:
+    role: command
+    prompt_tier: medium
+    config: "config/personas/command-qwen9b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8050
+    produces: [task_assignment, progress_report, escalation_decision]
+    consumes: [directive, build_result, verify_result]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.08    # ~0.45 GB / 5.33
+      kv_baseline_gb: 0.45
+
+  # --- Researcher (Qwen2.5-3B AWQ) ---
+  # Qwen2.5-3B: head_dim=128, kv_heads=2, layers=36
+  # KV baseline: ~0.18 GB (4K ctx) → ~0.03 GB TQ-3bit (5.33x)
+  researcher:
+    role: researcher
+    prompt_tier: small
+    config: "config/personas/researcher-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8060
+    produces: [documentation_lookup, api_reference, similar_solution, benchmark_data]
+    consumes: [research_query]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.03    # ~0.18 GB / 5.33
+      kv_baseline_gb: 0.18
+
+  # --- Executor (Qwen2.5-3B AWQ) ---
+  # KV baseline: ~0.18 GB (4K ctx) → ~0.03 GB TQ-3bit (5.33x)
+  executor:
+    role: executor
+    prompt_tier: small
+    config: "config/personas/executor-llama3b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8040
+    produces: [tool_result, test_output, file_check]
+    consumes: [tool_request]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.03    # ~0.18 GB / 5.33
+      kv_baseline_gb: 0.18
+
+  # --- Reasoner (Qwen2.5-3B AWQ) ---
+  # KV baseline: ~0.18 GB (4K ctx) → ~0.03 GB TQ-3bit (5.33x)
+  reasoner:
+    role: reasoner
+    prompt_tier: small
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8030
+    produces: [analysis, reasoning, sub_solution]
+    consumes: [sub_problem]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.03    # ~0.18 GB / 5.33
+      kv_baseline_gb: 0.18
+
+  # --- Worker (Qwen2.5-3B AWQ) ---
+  # KV baseline: ~0.18 GB (4K ctx) → ~0.03 GB TQ-3bit (5.33x)
+  worker:
+    role: worker
+    prompt_tier: small
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8020
+    produces: [documentation, dependency_analysis, test_execution]
+    consumes: [task_assignment]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.03    # ~0.18 GB / 5.33
+      kv_baseline_gb: 0.18
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+  consensus:
+    enabled: true
+    mode: unanimous
+    auditor_count: 2
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"
+  trigger: complexity_threshold
+  threshold: 0.82
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+# --- VRAM budget with TurboQuant KV compression ---
+#
+# Savings breakdown:
+#   KV baseline total:     8.93 GB
+#   KV compressed total:   1.68 GB  (5.33x average compression at 3-bit)
+#   KV saved:              7.25 GB
+#
+# This headroom (16 GB vs baseline 9 GB) can be used for:
+#   Option A: Same context, more headroom for OOM safety
+#   Option B: 2x context windows (16K → 32K on core agents)
+#   Option C: Upgrade sapper_2 from 7B → 14B (+4GB weights, still fits)
+#   Strategic direction: determined by benchmark.py quality results.
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.83         # Was 0.91 — TQ reduces pressure
+  estimated_vram_gb: 80            # Was 87 — TQ saves ~7GB KV
+  headroom_gb: 16                  # Was 9 — extra 7GB from KV compression
+  tq_compression_ratio: 5.33       # Theoretical: 16 / 3 bits
+  tq_kv_savings_gb: 7.25          # 8.93 - 1.68 GB
+  breakdown:
+    # Weights (identical to precision-swarm — TQ only compresses KV, not weights)
+    architect_phi4_14b: 10
+    sapper_14b: 10
+    auditor_r1_7b: 6
+    sapper_2_7b: 6
+    auditor_2_r1_7b: 6
+    command_qwen7b: 6
+    researcher_qwen3b: 4
+    executor_qwen3b: 4
+    reasoner_qwen3b: 4
+    worker_qwen3b: 4
+    # KV cache (compressed — replaces kv_cache_reserve)
+    kv_cache_compressed: 2         # 1.68 GB rounded up + safety margin
+    # Overhead: TQ quantization buffers (~0.1 GB per active agent, 10 agents)
+    tq_overhead: 1
+    # Remaining headroom
+    headroom_reserve: 7            # Available for context scaling or model upgrades
+  # Per-model KV breakdown for accounting / validation
+  kv_per_model:
+    architect:
+      kv_baseline_gb: 3.20         # Phi-4 14B, 10 kv_heads, 40 layers, 16K ctx, FP16
+      kv_compressed_gb: 0.60       # 3.20 / 5.33
+      head_dim: 128
+      kv_heads: 10
+      layers: 40
+      context_tokens: 16384
+    sapper:
+      kv_baseline_gb: 3.00         # Qwen2.5-14B, 8 kv_heads, 48 layers, 16K ctx, FP16
+      kv_compressed_gb: 0.56       # 3.00 / 5.33
+      head_dim: 128
+      kv_heads: 8
+      layers: 48
+      context_tokens: 16384
+    auditor:
+      kv_baseline_gb: 0.45         # DeepSeek-R1-7B, 4 kv_heads, 28 layers, 8K ctx, FP16
+      kv_compressed_gb: 0.08       # 0.45 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 8192
+    sapper_2:
+      kv_baseline_gb: 0.90         # Qwen2.5-7B, 4 kv_heads, 28 layers, 16K ctx, FP16
+      kv_compressed_gb: 0.17       # 0.90 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 16384
+    auditor_2:
+      kv_baseline_gb: 0.22         # DeepSeek-R1-7B, 4 kv_heads, 28 layers, 4K ctx, FP16
+      kv_compressed_gb: 0.04       # 0.22 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 4096
+    command:
+      kv_baseline_gb: 0.45         # Qwen2.5-7B, 4 kv_heads, 28 layers, 8K ctx, FP16
+      kv_compressed_gb: 0.08       # 0.45 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 8192
+    researcher:
+      kv_baseline_gb: 0.18         # Qwen2.5-3B, 2 kv_heads, 36 layers, 4K ctx, FP16
+      kv_compressed_gb: 0.03       # 0.18 / 5.33
+      head_dim: 128
+      kv_heads: 2
+      layers: 36
+      context_tokens: 4096
+    executor:
+      kv_baseline_gb: 0.18
+      kv_compressed_gb: 0.03
+      head_dim: 128
+      kv_heads: 2
+      layers: 36
+      context_tokens: 4096
+    reasoner:
+      kv_baseline_gb: 0.18
+      kv_compressed_gb: 0.03
+      head_dim: 128
+      kv_heads: 2
+      layers: 36
+      context_tokens: 4096
+    worker:
+      kv_baseline_gb: 0.18
+      kv_compressed_gb: 0.03
+      head_dim: 128
+      kv_heads: 2
+      layers: 36
+      context_tokens: 4096
+
+min_personas: 7
+max_personas: 10

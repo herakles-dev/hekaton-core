@@ -1,0 +1,114 @@
+# Pinball Challenge — First 10-Agent Orchestra Test
+# This is the gate test for the full swarm system.
+
+level: 6
+name: "Pinball Challenge"
+description: "Full browser-based pinball game with physics, levels, and scoring"
+missions:
+  - id: "PINBALL-001"
+    name: "Browser Pinball Game"
+    goal: |
+      Build a complete browser-based pinball game using HTML5 Canvas and vanilla JavaScript.
+
+      ARCHITECTURE REQUIREMENT: Separate game logic from rendering. All game logic must be
+      in standalone .js modules testable with Jest (no Canvas dependency in logic files).
+
+      REQUIRED MODULES:
+
+      1. physics.js — Ball physics engine:
+         - Ball class with position (x,y), velocity (vx,vy), radius
+         - Gravity constant, friction coefficient, energy loss on bounce
+         - update(dt) method that applies gravity, friction, and moves the ball
+         - bounceOffWall(wall) — elastic collision with walls
+         - bounceOffCircle(bumper) — circular collision with bumpers
+         - applyForce(fx, fy) — for flipper hits and plunger launch
+         - All math must be deterministic given same inputs
+
+      2. collisions.js — Collision detection system:
+         - detectWallCollision(ball, walls) — returns collision point + normal
+         - detectBumperCollision(ball, bumpers) — circle-circle intersection
+         - detectFlipperCollision(ball, flipper) — rotating line segment vs circle
+         - detectTargetHit(ball, targets) — ball passes through target zone
+         - resolveCollision(ball, collision) — applies bounce physics
+
+      3. table.js — Pinball table definition:
+         - Table class with: walls (line segments), bumpers (circles),
+           flippers (left/right with pivot point and angle range),
+           targets (rectangular zones), ramps (curved paths),
+           plunger (spring-loaded launcher), drain (bottom gap)
+         - loadLevel(levelData) — constructs table from JSON layout
+         - At least 3 level definitions with different layouts:
+           Level 1: "Classic" — simple layout, 3 bumpers, 2 targets
+           Level 2: "Arcade" — more bumpers, ramp, spinner target
+           Level 3: "Challenge" — narrow lanes, moving targets, multiball trigger
+
+      4. scoring.js — Score and rules engine:
+         - ScoreManager class tracking: score, lives (3), current_level, combo_multiplier
+         - bumperHit(bumperType) — points based on type (round=100, triangle=250, star=500)
+         - targetHit(targetId) — 1000 points, hitting all targets = bonus 10000
+         - comboSystem — consecutive hits within 2 seconds multiply by 2x, 3x, 4x, max 5x
+         - extraBall — awarded at 50000 points
+         - drainBall() — lose a life, reset combo
+         - isGameOver() — no lives remaining
+         - levelComplete() — all targets hit
+
+      5. game.js — Main game state machine:
+         - States: READY, LAUNCHING, PLAYING, DRAIN, LEVEL_COMPLETE, GAME_OVER
+         - GameEngine class with: init(level), update(dt), handleInput(key, state)
+         - Flipper controls: left arrow = left flipper, right arrow = right flipper
+         - Plunger: hold space = charge, release = launch (power based on hold duration)
+         - Integrates physics, collisions, scoring, and table
+         - Manages state transitions
+
+      6. renderer.js — Canvas rendering (thin layer, NOT unit tested):
+         - drawBall(ctx, ball)
+         - drawTable(ctx, table) — walls, bumpers, flippers, targets
+         - drawHUD(ctx, score, lives, level, combo)
+         - drawGameOver(ctx, finalScore)
+         - Flipper animation (rotation between rest and active angles)
+         - Bumper flash on hit
+         - This file imports from game.js but game.js does NOT import from this file
+
+      7. index.html — Single page that loads all scripts and starts the game:
+         - Canvas element (800x1200 or similar portrait aspect ratio)
+         - Score display, lives, level indicator
+         - "Click to Start" / "Game Over" overlays
+         - Keyboard event listeners for flippers and plunger
+         - requestAnimationFrame game loop calling engine.update() and renderer.draw()
+
+      8. style.css — Dark theme styling:
+         - Black background, neon-colored game elements
+         - Score display with retro arcade font (use monospace)
+         - Canvas centered on page
+
+      TEST REQUIREMENTS (Jest — test logic only, NOT Canvas):
+         - tests/physics.test.js: gravity applies, friction reduces velocity, wall bounce,
+           bumper bounce, force application, energy conservation
+         - tests/collisions.test.js: wall detection, bumper detection, flipper detection,
+           target hit detection, no false positives
+         - tests/scoring.test.js: bumper points, target points, combo multiplier,
+           extra ball at 50K, drain loses life, game over at 0 lives, level complete
+         - tests/game.test.js: state transitions, flipper input handling, plunger charge,
+           level progression
+
+         Tests must use: const X = require('./X') (CommonJS, not ESM).
+         Tests must NOT import renderer.js or reference Canvas/DOM.
+         Mock any timing with jest.useFakeTimers() if needed.
+    language: node
+    difficulty: 6
+    expected_files:
+      - "physics.js"
+      - "collisions.js"
+      - "table.js"
+      - "scoring.js"
+      - "game.js"
+      - "renderer.js"
+      - "index.html"
+      - "style.css"
+      - "tests/physics.test.js"
+      - "tests/collisions.test.js"
+      - "tests/scoring.test.js"
+      - "tests/game.test.js"
+    tags: [node, game, canvas, physics, complex, multi-file, pinball]
+    timeout_override: 600
+    memory_override: 1024

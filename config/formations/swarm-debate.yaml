@@ -1,0 +1,166 @@
+# Formation B: "Swarm Debate" — 12 instances, ~60GB (Sprint 23)
+# The point: 4x more agents at 2/3 the VRAM of the old 3-model War Room
+# Select via: HEKATON_FORMATION=swarm-debate
+
+name: swarm-debate
+version: "1.0.0"
+description: "12-instance adversarial swarm: parallel builders, consensus auditors, reasoning pool, general workers"
+
+# Topology: Architect fans out to 2 Sappers, each routes to 2 Auditors (consensus required),
+# workers handle sub-tasks in parallel, reasoning pool assists Architect
+topology: "architect->[sapper_1,sapper_2]->[auditor_1,auditor_2]->sapper_1(loop)"
+
+personas:
+  architect:
+    role: planner
+    config: "config/personas/architect-phi4.yaml"
+    position: entry
+    instance_count: 1
+    port_start: 8000
+    produces: [task_plan, success_criteria, project_decomposition]
+    consumes: [directive, reasoning_output]
+
+  sapper_1:
+    role: builder
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8001
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+
+  sapper_2:
+    role: builder
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8010
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+
+  auditor_1:
+    role: reviewer
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8002
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  auditor_2:
+    role: reviewer
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8011
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  worker_1:
+    role: worker
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8020
+    produces: [documentation, dependency_analysis, test_execution]
+    consumes: [task_assignment]
+
+  worker_2:
+    role: worker
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8021
+    produces: [documentation, dependency_analysis, test_execution]
+    consumes: [task_assignment]
+
+  worker_3:
+    role: worker
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8022
+    produces: [documentation, dependency_analysis, test_execution]
+    consumes: [task_assignment]
+
+  worker_4:
+    role: worker
+    config: "config/personas/worker-qwen4b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8023
+    produces: [documentation, dependency_analysis, test_execution]
+    consumes: [task_assignment]
+
+  reasoner_1:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8030
+    produces: [analysis, reasoning, sub_solution]
+    consumes: [sub_problem]
+
+  reasoner_2:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8031
+    produces: [analysis, reasoning, sub_solution]
+    consumes: [sub_problem]
+
+  reasoner_3:
+    role: reasoner
+    config: "config/personas/reasoner-phi4mini.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8032
+    produces: [analysis, reasoning, sub_solution]
+    consumes: [sub_problem]
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+  # Consensus: both auditors must agree for PASS
+  consensus:
+    enabled: true
+    mode: unanimous  # unanimous | majority
+    auditor_count: 2
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"  # Pro for complex escalation (swarm handles simple locally)
+  trigger: complexity_threshold
+  threshold: 0.80  # Higher threshold — local swarm handles more before escalating
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.61
+  estimated_vram_gb: 60
+  headroom_gb: 36
+  breakdown:
+    architect_phi4: 10     # 1x Phi-4 14B AWQ
+    sapper_x2: 10          # 2x Qwen2.5-Coder-7B AWQ @ 5GB each
+    auditor_x2: 10         # 2x DeepSeek-R1-Distill-7B AWQ @ 5GB each
+    worker_x4: 12          # 4x Qwen3.5-4B @ 3GB each
+    reasoner_x3: 7.5       # 3x Phi-4-mini 3.8B @ 2.5GB each
+    kv_cache_reserve: 10   # Shared KV cache headroom
+
+tags: [formation-b, swarm, many-models, adversarial, code-build]
+min_personas: 7
+max_personas: 12

@@ -1,0 +1,59 @@
+# Red Team / Blue Team Formation
+# Analyst triages, Red attacks, Blue defends, Judge decides
+# Use case: security review, adversarial testing, hardening
+
+name: red-blue-team
+version: "1.0.0"
+description: "Adversarial security review: Analyst triages, Red Team attacks, Blue Team defends, Judge rules"
+
+topology: "analyst->red_team->blue_team->judge"
+
+personas:
+  analyst:
+    role: planner
+    config: "config/personas/architect.yaml"    # Reuse Architect model (70B planning)
+    position: entry
+    produces: [threat_model, attack_surface, priorities]
+    consumes: [directive]
+  red_team:
+    role: attacker
+    config: "config/personas/sapper.yaml"       # Reuse Sapper model (32B code gen)
+    position: middle
+    produces: [exploits, attack_vectors, proof_of_concept]
+    consumes: [threat_model, defense_report]
+  blue_team:
+    role: defender
+    config: "config/personas/sapper.yaml"       # Reuse Sapper model (second instance or same)
+    position: middle
+    produces: [defense_report, patches, mitigations]
+    consumes: [exploits, attack_vectors]
+  judge:
+    role: reviewer
+    config: "config/personas/auditor.yaml"      # Reuse Auditor model (14B review)
+    position: terminal
+    produces: [verdict, security_score, recommendations]
+    consumes: [exploits, defense_report]
+
+debate:
+  max_rounds: 3
+  round_timeout_s: 300
+  pass_threshold: 0.70
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"    # Pro for security analysis
+  trigger: complexity_threshold
+  threshold: 0.70
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: security_report
+
+tags: [security, adversarial, red-team]
+min_personas: 4
+max_personas: 4

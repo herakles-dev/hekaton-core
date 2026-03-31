@@ -1,0 +1,57 @@
+# War Room Formation — the default Hekaton debate topology
+# Backwards-compatible with Track 1/2 (G0-G10)
+# 3 local LLMs + optional API escalation via Gemini
+
+name: war-room
+version: "1.0.0"
+description: "Adversarial debate: Architect plans, Sapper builds, Auditor reviews in feedback loop"
+
+topology: "architect->sapper->auditor->sapper(loop)"
+
+personas:
+  architect:
+    role: planner
+    config: "config/personas/architect.yaml"
+    position: entry         # First in the chain
+    produces: [task_plan, success_criteria, project_decomposition]
+    consumes: [directive]
+  sapper:
+    role: builder
+    config: "config/personas/sapper.yaml"
+    position: middle
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+  auditor:
+    role: reviewer
+    config: "config/personas/auditor.yaml"
+    position: middle
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-flash"
+  trigger: complexity_threshold
+  threshold: 0.65             # Complexity score above which API is used
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+tags: [default, adversarial, code-build]
+min_personas: 3
+max_personas: 3

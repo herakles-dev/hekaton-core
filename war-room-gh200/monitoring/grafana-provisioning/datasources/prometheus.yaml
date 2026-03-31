@@ -1,0 +1,15 @@
+# Grafana datasource provisioning — auto-wires Prometheus on container start.
+# No manual datasource setup required in the UI.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: POST
+    editable: false

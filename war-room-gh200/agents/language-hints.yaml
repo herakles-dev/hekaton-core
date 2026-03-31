@@ -1,0 +1,59 @@
+python:
+  test_framework: pytest
+  test_command: "python -m pytest tests/ -v --tb=short"
+  setup_command: ""
+  notes: |
+    - SANDBOX IS OFFLINE — no pip install. Pre-installed: pytest, flask, requests, fastapi, uvicorn, httpx, pydantic
+    - Use pytest fixtures, not unittest classes
+    - Include __init__.py in package directories
+    - SETUP: (none needed)  |  TEST: python -m pytest tests/ -v --tb=short
+
+node:
+  test_framework: jest
+  test_command: "jest --verbose --forceExit"
+  setup_command: ""
+  scaffold:
+    package_json: |
+      {"name":"project","version":"1.0.0",
+       "scripts":{"test":"jest --verbose --forceExit"},
+       "dependencies":{},
+       "devDependencies":{}}
+  notes: |
+    - SANDBOX IS OFFLINE — no npm install. Pre-installed globally: jest, jsdom, express, supertest
+    - Use CommonJS (require/module.exports), NOT ES modules
+    - Jest tests in tests/*.test.js or __tests__/*.test.js
+    - Export app separately from listen() for testing
+    - Use supertest for HTTP testing (pre-installed)
+    - Do NOT list dependencies in package.json — they are pre-installed globally
+    - SETUP: (none needed)  |  TEST: jest --verbose --forceExit
+
+node-game:
+  test_framework: jest
+  test_command: "jest --verbose --forceExit"
+  setup_command: ""
+  scaffold:
+    package_json: |
+      {"name":"hekaton-game","version":"1.0.0",
+       "scripts":{"test":"jest --verbose --forceExit"},
+       "dependencies":{},
+       "devDependencies":{}}
+  notes: |
+    - SANDBOX IS OFFLINE — no npm install. Pre-installed globally: jest, jsdom, express, supertest
+    - This is a BROWSER GAME — HTML + CSS + JS files opened in a browser
+    - Create index.html that loads CSS via <link> and JS via <script>
+    - Game logic in js/ directory, styles in css/ directory
+    - Use CommonJS (require/module.exports) for any shared logic modules
+    - CRITICAL: Tests run in Node.js (no real browser)
+    - Extract ALL game logic (scoring, collision, grid math, entity stats) into pure JS modules
+      with module.exports — NO browser APIs (document, window, canvas, requestAnimationFrame)
+    - Keep rendering/animation code in a SEPARATE file that tests do NOT import
+    - Test pure logic modules directly: require('./js/towers'), require('./js/enemies'), etc.
+    - For DOM structure validation, use jsdom:
+      ```
+      const { JSDOM } = require('jsdom');
+      const fs = require('fs');
+      const html = fs.readFileSync('index.html', 'utf8');
+      const dom = new JSDOM(html);
+      expect(dom.window.document.querySelector('canvas')).toBeTruthy();
+      ```
+    - SETUP: (none needed)  |  TEST: jest --verbose --forceExit

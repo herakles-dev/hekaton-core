@@ -1,0 +1,64 @@
+# Parallel Review Formation
+# Planner decomposes, multiple reviewers evaluate in parallel, synthesizer merges
+# Use case: code review, design review, multi-perspective analysis
+
+name: parallel-review
+version: "1.0.0"
+description: "Fan-out review: Planner decomposes, 3 reviewers evaluate in parallel, Synthesizer merges"
+
+topology: "planner->[reviewer_1,reviewer_2,reviewer_3]->synthesizer"
+
+personas:
+  planner:
+    role: planner
+    config: "config/personas/architect.yaml"
+    position: entry
+    produces: [review_plan, criteria, work_items]
+    consumes: [directive]
+  reviewer_1:
+    role: reviewer
+    config: "config/personas/auditor.yaml"
+    position: middle
+    review_focus: correctness       # Each reviewer has a different lens
+    produces: [correctness_report, issues]
+    consumes: [review_plan, code]
+  reviewer_2:
+    role: reviewer
+    config: "config/personas/auditor.yaml"
+    position: middle
+    review_focus: security
+    produces: [security_report, vulnerabilities]
+    consumes: [review_plan, code]
+  reviewer_3:
+    role: reviewer
+    config: "config/personas/auditor.yaml"
+    position: middle
+    review_focus: performance
+    produces: [performance_report, bottlenecks]
+    consumes: [review_plan, code]
+  synthesizer:
+    role: synthesizer
+    config: "config/personas/architect.yaml"
+    position: terminal
+    produces: [merged_review, verdict, action_items]
+    consumes: [correctness_report, security_report, performance_report]
+
+debate:
+  max_rounds: 1                     # Single pass: plan → review → synthesize
+  round_timeout_s: 300
+  pass_threshold: 0.70
+
+escalation:
+  enabled: false                    # All-local for review
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: review_summary
+
+tags: [review, parallel, multi-perspective]
+min_personas: 5
+max_personas: 5

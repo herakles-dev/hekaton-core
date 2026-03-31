@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Hekaton War Room{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --bg2:       #161b22;
+      --bg3:       #21262d;
+      --border:    #30363d;
+      --text:      #c9d1d9;
+      --text-dim:  #8b949e;
+      --accent:    #58a6ff;
+      --green:     #3fb950;
+      --red:       #f85149;
+      --yellow:    #d29922;
+      --cyan:      #39d0d8;
+      --magenta:   #bc6fc6;
+      --blue:      #79c0ff;
+      --font:      'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .layout { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 200px; flex-shrink: 0; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+    .sidebar-brand { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
+    .sidebar-brand .brand-hex { font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: -1px; }
+    .sidebar-brand .brand-sub { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+    .sidebar-nav { padding: 12px 8px; flex: 1; }
+    .nav-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 8px 8px; }
+    .nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; color: var(--text-dim); text-decoration: none; font-size: 13px; transition: background 0.1s, color 0.1s; margin-bottom: 2px; }
+    .nav-item:hover { background: var(--bg3); color: var(--text); text-decoration: none; }
+    .nav-item.active { background: var(--bg3); color: var(--accent); }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--bg2); border-bottom: 1px solid var(--border); min-height: 48px; }
+    .topbar-title { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: 0.5px; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-dim); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .dot.offline { background: var(--red); }
+    .dot.connecting { background: var(--yellow); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .content { flex: 1; overflow-y: auto; padding: 20px; }
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; transition: border-color 0.15s, transform 0.1s; }
+    .card:hover { border-color: #484f58; transform: translateY(-1px); }
+    .card-title { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .card-value { font-size: 28px; font-weight: 700; color: var(--text); }
+    .card-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .section-title { font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: 0.5px; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 11px; color: var(--text-dim); letter-spacing: 0.5px; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 9px 14px; border-bottom: 1px solid #21262d; color: var(--text); font-size: 12px; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg3); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+    .badge-pass { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); box-shadow: 0 0 8px rgba(63,185,80,0.2); }
+    .badge-fail { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+    .badge-running { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); animation: pulse 1.5s infinite; }
+    .badge-queued { background: rgba(139,148,158,0.15); color: var(--text-dim); border: 1px solid rgba(139,148,158,0.3); }
+    .badge-completed { background: rgba(63,185,80,0.1); color: var(--green); border: 1px solid rgba(63,185,80,0.2); }
+    .badge-failed { background: rgba(248,81,73,0.1); color: var(--red); border: 1px solid rgba(248,81,73,0.2); }
+    .score-bar { display: flex; align-items: center; gap: 8px; }
+    .score-track { flex: 1; height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; min-width: 60px; }
+    .score-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.3s ease; }
+    .score-val { font-size: 11px; color: var(--text-dim); min-width: 30px; text-align: right; }
+    .rate-high { color: var(--green); }
+    .rate-mid  { color: var(--yellow); }
+    .rate-low  { color: var(--red); }
+    .persona-architect { color: var(--cyan); }
+    .persona-sapper    { color: var(--magenta); }
+    .persona-auditor   { color: var(--blue); }
+    .persona-scribe    { color: var(--yellow); }
+    .chart-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    .chart-wrap canvas { display: block; }
+    .empty { text-align: center; padding: 40px; color: var(--text-dim); }
+    .empty-msg { font-size: 13px; }
+    .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .text-dim { color: var(--text-dim); }
+    .text-sm { font-size: 11px; }
+    .text-xs { font-size: 10px; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .mb-0 { margin-bottom: 0 !important; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+    .page-title { font-size: 18px; font-weight: 700; color: var(--text); }
+    .page-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+    @media (max-width: 900px) { .grid-5 { grid-template-columns: repeat(3, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .sidebar { width: 52px; } .nav-item span { display: none; } .sidebar-brand .brand-sub { display: none; } .grid-5 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-hex">&#x2B21; HKT</div>
+      <div class="brand-sub">War Room</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-label">Navigate</div>
+      <a href="/" class="nav-item {% if request.url.path == '/' %}active{% endif %}">
+        <span class="nav-icon">&#x25A6;</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="/missions" class="nav-item {% if '/missions' in request.url.path %}active{% endif %}">
+        <span class="nav-icon">&#x25B6;</span>
+        <span>Missions</span>
+      </a>
+      <a href="/formations" class="nav-item {% if '/formations' in request.url.path %}active{% endif %}">
+        <span class="nav-icon">&#x25C6;</span>
+        <span>Formations</span>
+      </a>
+      <a href="/live" class="nav-item {% if '/live' in request.url.path %}active{% endif %}">
+        <span class="nav-icon">&#x25CF;</span>
+        <span>Live</span>
+      </a>
+      <a href="/queue" class="nav-item {% if '/queue' in request.url.path %}active{% endif %}">
+        <span class="nav-icon">&#x2261;</span>
+        <span>Queue</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main area -->
+  <div class="main">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-title">{% block topbar_title %}Hekaton War Room{% endblock %}</div>
+      <div class="topbar-right">
+        <div class="status-dot" id="db-status">
+          <span class="dot connecting" id="db-dot"></span>
+          <span id="db-label">checking...</span>
+        </div>
+        <a href="/docs" class="text-dim text-sm" style="color:var(--text-dim);" target="_blank">API</a>
+      </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script>
+// Health check on load
+(async function checkHealth() {
+  const dot = document.getElementById('db-dot');
+  const label = document.getElementById('db-label');
+  try {
+    const r = await fetch('/health');
+    const d = await r.json();
+    if (d.db === 'connected') {
+      dot.className = 'dot';
+      label.textContent = 'DB connected';
+    } else {
+      dot.className = 'dot offline';
+      label.textContent = 'DB unavailable';
+    }
+  } catch {
+    dot.className = 'dot offline';
+    label.textContent = 'offline';
+  }
+})();
+
+// Shared utilities
+function fmtScore(v) {
+  if (v == null) return '—';
+  return (v * 100).toFixed(0) + '%';
+}
+
+function fmtDuration(sec) {
+  if (sec == null) return '—';
+  if (sec < 60) return sec + 's';
+  return Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function resultBadge(success) {
+  if (success === true)  return '<span class="badge badge-pass">PASS</span>';
+  if (success === false) return '<span class="badge badge-fail">FAIL</span>';
+  return '<span class="badge badge-queued">—</span>';
+}
+
+function scoreBar(val) {
+  if (val == null) return '<span class="text-dim">—</span>';
+  const pct = Math.round(val * 100);
+  const color = val >= 0.7 ? 'var(--green)' : val >= 0.5 ? 'var(--yellow)' : 'var(--red)';
+  return `<div class="score-bar">
+    <div class="score-track"><div class="score-fill" style="width:${pct}%;background:${color}"></div></div>
+    <span class="score-val">${pct}%</span>
+  </div>`;
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

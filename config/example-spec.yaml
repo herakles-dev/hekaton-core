@@ -1,0 +1,62 @@
+# example-spec.yaml — Multi-phase project spec for the Hekaton Command layer.
+#
+# Usage:
+#   python3 war-room-gh200/zmq_broker/project_runner.py \
+#       --spec config/example-spec.yaml \
+#       --vllm-host <GH200_HOST> \
+#       --trust-level 1
+#
+# Each phase is executed sequentially by PhaseOrchestrator.
+# Phase N's workspace output is available to phase N+1 via the shared
+# ProjectWorkspace (all phases share the same project_id prefix).
+#
+# Fields per phase:
+#   number      — execution order (must be unique, need not be contiguous)
+#   name        — short label shown in progress output
+#   description — one-line summary of what the phase accomplishes
+#   formation   — debate formation (precision-strike | war-room | swarm-debate)
+#   tasks       — ordered list of atomic goals for the War Room
+#
+# Budget / trust flags are passed on the CLI; see --help for details.
+
+mission: "Build a Flask REST API for task management with JWT auth and tests"
+language: python
+
+phases:
+  - number: 1
+    name: "Project scaffold"
+    description: "Flask app factory, health endpoint, project structure, Dockerfile"
+    formation: precision-strike
+    tasks:
+      - "Create a Flask app factory in app/__init__.py with a /health GET endpoint that returns {status: ok}"
+      - "Add requirements.txt (flask, flask-jwt-extended, pytest, pytest-flask) and a Dockerfile for Python 3.11-slim"
+      - "Write a conftest.py and a smoke test that calls /health and asserts HTTP 200"
+
+  - number: 2
+    name: "Task model and CRUD"
+    description: "SQLite-backed Task model with create/read/update/delete endpoints"
+    formation: precision-strike
+    tasks:
+      - "Define a Task model (id, title, description, done, created_at) using sqlite3; add db.py with init_db() and CRUD helpers"
+      - "Implement POST /tasks (create) and GET /tasks (list) endpoints in app/routes/tasks.py"
+      - "Implement GET /tasks/<id>, PUT /tasks/<id>, DELETE /tasks/<id> endpoints"
+      - "Write pytest tests covering all five CRUD endpoints with assert on status code and response body"
+
+  - number: 3
+    name: "JWT authentication"
+    description: "Login endpoint, JWT-protected routes, refresh token support"
+    formation: precision-strike
+    tasks:
+      - "Add a User model (id, username, password_hash) and POST /auth/register endpoint"
+      - "Add POST /auth/login returning access_token and refresh_token using flask-jwt-extended"
+      - "Protect all /tasks/* endpoints with @jwt_required(); add POST /auth/refresh for token renewal"
+      - "Write pytest tests for register, login, token refresh, and rejected access without a valid token"
+
+  - number: 4
+    name: "Integration and packaging"
+    description: "End-to-end tests, docker-compose, README usage instructions"
+    formation: precision-strike
+    tasks:
+      - "Write an integration test that registers a user, logs in, creates a task, reads it back, then deletes it"
+      - "Add docker-compose.yml that builds the app image and mounts a local volume for the SQLite database"
+      - "Verify all tests pass with pytest -v and that the Docker build completes without errors"

@@ -1,0 +1,366 @@
+# Formation E-TQ: "Heavy Hitter + TurboQuant" — 6 local models + 4 Gemini Flash API, ~73GB
+# Variant of heavy-hitter.yaml (Formation E) with TurboQuant 3-bit KV cache compression.
+# Based on: "TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate"
+# Authors: Zandieh, Daliri, Hadian, Mirrokni (Google) — ICLR 2026
+#
+# Key trade vs heavy-hitter.yaml (Formation E):
+#   Context windows: 8K → 32K on all local agents (16K on command), enabled by TQ KV savings
+#   KV savings:      FP16 24.63 GB → TQ 4.62 GB (19.99 GB freed at 3-bit / 5.33x compression)
+#
+# VRAM impact vs Formation E baseline:
+#   Weights (unchanged):       ~58 GB  (32B=20, 14Bx2=20, 7Bx3=18)
+#   KV cache FP16 (at 32K):   ~24.63 GB  (would overflow — not viable without TQ)
+#   KV cache TQ-3bit (32K):   ~4.62 GB   (fits; 20 GB saved vs FP16)
+#   TQ overhead:               ~1 GB   (~0.17 GB per active local agent x 6)
+#   vLLM overhead:             ~9 GB   (6 instances x ~1.5 GB runtime each)
+#   Total estimated:           ~73 GB
+#   Headroom:                  ~23 GB  (vs 18 GB baseline — TQ net benefit at 32K)
+#
+# Recommended use: Sprint 31 production formation. 32K context enables whole-repo reasoning.
+# Select via: HEKATON_FORMATION=heavy-hitter-tq
+# Status: experimental — run turboquant-bench.sh full before committing to production
+
+name: heavy-hitter-tq
+version: "1.0.0"
+description: "Formation E + TurboQuant 3-bit KV: 6-local + 4-API, 32B sapper, 32K ctx, ~73GB — Sprint 31 recommended"
+tags: [turboquant, formation-e, heavy-hitter, 6-local, api-support, 32b-sapper, 32k-context, sprint-31, recommended]
+
+# Topology: identical to heavy-hitter — only KV cache handling and context windows change
+topology: "architect->sapper->auditor->sapper(loop)"
+secondary_topology: "sapper_2->auditor_2->sapper_2(loop)"
+
+# --- TurboQuant global defaults ---
+# Per-persona sections can override enabled/bits independently.
+# Backward-compatible: remove this section entirely to disable TQ for all agents.
+turboquant_global:
+  enabled: true
+  key_bits: 3          # Stage 1 MSE bits (b-1 = 2 bits Lloyd-Max + 1 bit QJL)
+  value_bits: 3        # Same as key_bits — symmetric compression
+  algorithm: turboquant_prod   # TurboQuantProd: MSE + QJL correction (unbiased inner products)
+  fallback_fp16: true  # Fall back to FP16 KV if TQ fails (safety net)
+  # Decode-only TQ: apply compression on KV write; reconstruct on attention read.
+  # No Triton kernels required for correctness; GPU kernels used if available.
+  triton_kernels: auto  # auto | force | disable
+
+personas:
+  # --- Primary Architect (Phi-4 14B AWQ) ---
+  # Model: stelterlab/phi-4-AWQ
+  # Phi-4: head_dim=128, kv_heads=10, layers=40
+  # KV FP16: 2 * 10 * 128 * 40 * 32768 * 2B = 6.25 GB
+  # KV TQ-3bit (5.33x): 6.25 / 5.33 = 1.17 GB
+  architect:
+    role: architect
+    prompt_tier: large
+    model: "stelterlab/phi-4-AWQ"
+    config: "config/personas/architect-phi4.yaml"
+    position: entry
+    instance_count: 1
+    port_start: 8000
+    max_model_len: 32768
+    produces: [task_plan, success_criteria, project_decomposition]
+    consumes: [directive]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 1.17    # 6.25 GB / 5.33
+      kv_baseline_gb: 6.25
+      head_dim: 128
+      kv_heads: 10
+      layers: 40
+      context_tokens: 32768
+
+  # --- Primary Sapper (Qwen2.5-Coder-32B AWQ — UPGRADED from 14B in Formation D-TQ) ---
+  # Model: Qwen/Qwen2.5-Coder-32B-Instruct-AWQ
+  # Qwen2.5-32B: head_dim=128, kv_heads=8, layers=64
+  # KV FP16: 2 * 8 * 128 * 64 * 32768 * 2B = 8.00 GB
+  # KV TQ-3bit (5.33x): 8.00 / 5.33 = 1.50 GB
+  sapper:
+    role: sapper
+    prompt_tier: large
+    model: "Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+    config: "config/personas/sapper-qwen32b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8001
+    max_model_len: 32768
+    produces: [code, tests, project_files, setup_scripts]
+    consumes: [task_plan, verdict, feedback]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 1.50    # 8.00 GB / 5.33
+      kv_baseline_gb: 8.00
+      head_dim: 128
+      kv_heads: 8
+      layers: 64
+      context_tokens: 32768
+
+  # --- Primary Auditor (DeepSeek-R1-Distill-7B AWQ) ---
+  # Model: casperhansen/deepseek-r1-distill-qwen-7b-awq
+  # DeepSeek-R1-7B: head_dim=128, kv_heads=4, layers=28
+  # KV FP16: 2 * 4 * 128 * 28 * 32768 * 2B = 1.75 GB
+  # KV TQ-3bit (5.33x): 1.75 / 5.33 = 0.33 GB
+  auditor:
+    role: auditor
+    prompt_tier: medium
+    model: "casperhansen/deepseek-r1-distill-qwen-7b-awq"
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8002
+    max_model_len: 32768
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.33    # 1.75 GB / 5.33
+      kv_baseline_gb: 1.75
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 32768
+
+  # --- Secondary Sapper (Qwen2.5-Coder-14B AWQ — competitive speculative racer) ---
+  # Model: Qwen/Qwen2.5-Coder-14B-Instruct-AWQ
+  # Qwen2.5-14B: head_dim=128, kv_heads=8, layers=48
+  # KV FP16: 2 * 8 * 128 * 48 * 32768 * 2B = 6.00 GB
+  # KV TQ-3bit (5.33x): 6.00 / 5.33 = 1.13 GB
+  sapper_2:
+    role: sapper
+    prompt_tier: large
+    model: "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ"
+    config: "config/personas/sapper-qwen7b.yaml"   # model override: Qwen2.5-Coder-14B via deploy
+    position: middle
+    instance_count: 1
+    port_start: 8010
+    max_model_len: 32768
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 1.13    # 6.00 GB / 5.33
+      kv_baseline_gb: 6.00
+      head_dim: 128
+      kv_heads: 8
+      layers: 48
+      context_tokens: 32768
+
+  # --- Secondary Auditor (DeepSeek-R1-Distill-7B AWQ) ---
+  # Model: casperhansen/deepseek-r1-distill-qwen-7b-awq
+  # DeepSeek-R1-7B: head_dim=128, kv_heads=4, layers=28
+  # KV FP16: 2 * 4 * 128 * 28 * 32768 * 2B = 1.75 GB
+  # KV TQ-3bit (5.33x): 1.75 / 5.33 = 0.33 GB
+  auditor_2:
+    role: auditor
+    prompt_tier: medium
+    model: "casperhansen/deepseek-r1-distill-qwen-7b-awq"
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8011
+    max_model_len: 32768
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.33    # 1.75 GB / 5.33
+      kv_baseline_gb: 1.75
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 32768
+
+  # --- Command (Qwen2.5-7B AWQ — reduced context vs core agents, still 2x baseline) ---
+  # Model: Qwen/Qwen2.5-7B-Instruct-AWQ
+  # Qwen2.5-7B: head_dim=128, kv_heads=4, layers=28
+  # KV FP16: 2 * 4 * 128 * 28 * 16384 * 2B = 0.88 GB
+  # KV TQ-3bit (5.33x): 0.88 / 5.33 = 0.16 GB
+  command:
+    role: command
+    prompt_tier: medium
+    model: "Qwen/Qwen2.5-7B-Instruct-AWQ"
+    config: "config/personas/command-qwen9b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8050
+    max_model_len: 16384
+    produces: [task_assignment, progress_report, escalation_decision]
+    consumes: [directive, build_result, verify_result]
+    turboquant:
+      enabled: true
+      key_bits: 3
+      value_bits: 3
+      kv_compressed_gb: 0.16    # 0.88 GB / 5.33
+      kv_baseline_gb: 0.88
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 16384
+
+  # --- API-ONLY SUPPORT AGENTS (Gemini Flash — no HBM3e cost) ---
+  # These roles are handled by the hybrid router sending to Gemini Flash.
+  # No local model, no port, no HBM3e, no KV budget.
+  # Intel swarm, review gate, and on_demand.py detect api_only=true
+  # and route through research_via_gemini() instead of backend.generate().
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+  consensus:
+    enabled: true
+    mode: unanimous
+    auditor_count: 2
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"
+  trigger: complexity_threshold
+  threshold: 0.82
+
+# Support roles served by Gemini Flash (no local models, no HBM3e cost)
+api_support:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-flash"
+  roles: [researcher, worker, reasoner, executor]
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+# --- VRAM budget with TurboQuant KV compression ---
+#
+# TurboQuant enables 32K context across all core agents without VRAM overflow.
+# At FP16, 32K context would consume 24.63 GB of KV cache — exceeding headroom.
+# At TQ-3bit (5.33x compression), KV drops to 4.62 GB — saving 20 GB.
+#
+# Savings breakdown (local agents only; API agents have zero HBM3e KV cost):
+#   KV FP16 total:      24.63 GB  (would require this at 32K windows, FP16)
+#   KV TQ-3bit total:    4.62 GB  (5.33x average compression at 3-bit)
+#   KV saved:           19.99 GB  (freed for weights, overhead, or future model upgrades)
+#
+# Headroom usage options:
+#   Option A: Hold at 32K — ~23 GB headroom for OOM safety on long missions
+#   Option B: Upgrade command model to 14B (+4 GB weights, still fits, ~19 GB headroom)
+#   Option C: 48K context on sapper (32B) only — tests reasoning on very long repos
+#   Strategic direction: determined by Sprint 31 benchmark.py quality results.
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.76         # 73 / 96 — comfortable runway
+  estimated_vram_gb: 73
+  headroom_gb: 23
+  tq_compression_ratio: 5.33       # Theoretical: 16 / 3 bits
+  tq_kv_savings_gb: 19.99         # 24.63 - 4.62 GB (vs FP16 at 32K)
+  breakdown:
+    # Weights (identical to heavy-hitter — TQ only compresses KV, not weights)
+    architect_phi4_14b: 10
+    sapper_qwen32b: 20             # 32B AWQ
+    auditor_r1_7b: 6
+    sapper_2_qwen14b: 10           # 14B AWQ
+    auditor_2_r1_7b: 6
+    command_qwen7b: 6
+    # API agents: 0 HBM3e cost (Gemini Flash)
+    researcher_gemini_flash: 0
+    worker_gemini_flash: 0
+    reasoner_gemini_flash: 0
+    executor_gemini_flash: 0
+    # KV cache (compressed — replaces kv_cache_reserve)
+    kv_cache_compressed: 5         # 4.62 GB rounded up + safety margin
+    # Overhead: TQ quantization buffers (~0.17 GB per active local agent x 6)
+    tq_overhead: 1
+    # vLLM runtime overhead per instance
+    vllm_overhead: 9               # 6 instances x ~1.5 GB
+    # Remaining headroom
+    headroom_reserve: 23           # Available for context scaling or model upgrades
+  # Per-model KV breakdown for accounting / validation
+  kv_per_model:
+    architect:
+      model: "stelterlab/phi-4-AWQ"
+      kv_baseline_gb: 6.25         # Phi-4 14B, 10 kv_heads, 40 layers, 32K ctx, FP16
+      kv_compressed_gb: 1.17       # 6.25 / 5.33
+      head_dim: 128
+      kv_heads: 10
+      layers: 40
+      context_tokens: 32768
+    sapper:
+      model: "Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+      kv_baseline_gb: 8.00         # Qwen2.5-32B, 8 kv_heads, 64 layers, 32K ctx, FP16
+      kv_compressed_gb: 1.50       # 8.00 / 5.33
+      head_dim: 128
+      kv_heads: 8
+      layers: 64
+      context_tokens: 32768
+    auditor:
+      model: "casperhansen/deepseek-r1-distill-qwen-7b-awq"
+      kv_baseline_gb: 1.75         # DeepSeek-R1-7B, 4 kv_heads, 28 layers, 32K ctx, FP16
+      kv_compressed_gb: 0.33       # 1.75 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 32768
+    sapper_2:
+      model: "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ"
+      kv_baseline_gb: 6.00         # Qwen2.5-14B, 8 kv_heads, 48 layers, 32K ctx, FP16
+      kv_compressed_gb: 1.13       # 6.00 / 5.33
+      head_dim: 128
+      kv_heads: 8
+      layers: 48
+      context_tokens: 32768
+    auditor_2:
+      model: "casperhansen/deepseek-r1-distill-qwen-7b-awq"
+      kv_baseline_gb: 1.75         # DeepSeek-R1-7B, 4 kv_heads, 28 layers, 32K ctx, FP16
+      kv_compressed_gb: 0.33       # 1.75 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 32768
+    command:
+      model: "Qwen/Qwen2.5-7B-Instruct-AWQ"
+      kv_baseline_gb: 0.88         # Qwen2.5-7B, 4 kv_heads, 28 layers, 16K ctx, FP16
+      kv_compressed_gb: 0.16       # 0.88 / 5.33
+      head_dim: 128
+      kv_heads: 4
+      layers: 28
+      context_tokens: 16384
+    # API agents have no local KV — listed for completeness
+    researcher:
+      model: "gemini-2.5-flash"
+      api_only: true
+      kv_baseline_gb: 0
+      kv_compressed_gb: 0
+    worker:
+      model: "gemini-2.5-flash"
+      api_only: true
+      kv_baseline_gb: 0
+      kv_compressed_gb: 0
+    reasoner:
+      model: "gemini-2.5-flash"
+      api_only: true
+      kv_baseline_gb: 0
+      kv_compressed_gb: 0
+    executor:
+      model: "gemini-2.5-flash"
+      api_only: true
+      kv_baseline_gb: 0
+      kv_compressed_gb: 0
+
+min_personas: 6
+max_personas: 6

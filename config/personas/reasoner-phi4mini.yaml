@@ -1,0 +1,26 @@
+# Reasoning pool: Qwen2.5-3B-AWQ — parallel sub-problem solving (Sprint 26 fix)
+# Sprint 24 finding: Phi-4-mini FP16 too large at 0.03 util. Replaced with Qwen2.5-3B-AWQ.
+name: reasoner
+role: reasoner
+description: "Parallel sub-problem solver: architecture decisions, test strategy, algorithm design"
+model:
+  primary: "Qwen/Qwen2.5-3B-Instruct-AWQ"  # AWQ-INT4, 70.9K downloads, official Qwen repo
+  fallback: "Qwen/Qwen2.5-3B-Instruct-AWQ"
+  quantization: awq
+  max_tokens: 1024
+  temperature: 0.2
+  max_model_len: 4096  # 4K for workers/reasoners (8K reserved for core debate models)
+scope:
+  produces: ["analysis", "reasoning", "sub_solution", "test_strategy"]
+  cannot_produce: ["code", "verdict", "sitrep"]
+zmq:
+  receives_from: ["architect", "command"]
+  sends_to: ["architect", "command"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8030  # Reasoners start at 8030+
+  gpu_memory_utilization: 0.04  # 3B AWQ ~2GB on 97.8GB; 0.04 for KV cache headroom
+  served_model_name: "reasoner"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/reasoner.md"

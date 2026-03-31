@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Formations — Hekaton War Room{% endblock %}
+{% block topbar_title %}Formations{% endblock %}
+
+{% block head %}
+<style>
+  .formation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .formation-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+
+  .formation-card:hover { border-color: #484f58; transform: translateY(-1px); }
+
+  .formation-card-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .formation-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .formation-topology {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .formation-card-body { padding: 14px 16px; }
+
+  .formation-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .formation-metrics {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 12px;
+  }
+
+  .formation-metric { text-align: center; }
+
+  .formation-metric-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .formation-metric-lbl {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.3px;
+  }
+
+  .persona-range {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 10px;
+  }
+
+  .persona-range span { color: var(--yellow); font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Formations</div>
+    <div class="page-sub" id="formation-sub">Available War Room configurations</div>
+  </div>
+</div>
+
+<div class="formation-grid" id="formation-grid">
+  <div class="empty" style="grid-column:1/-1;">
+    <span class="loading"></span> Loading formations...
+  </div>
+</div>
+
+<!-- Formation usage table -->
+<div class="section-header">
+  <div class="section-title">Usage by Formation</div>
+  <span class="text-dim text-sm">from all missions</span>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Formation</th>
+        <th>Missions</th>
+        <th>Usage %</th>
+      </tr>
+    </thead>
+    <tbody id="usage-tbody">
+      <tr><td colspan="3" class="empty"><span class="loading"></span></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function escHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadFormations() {
+  try {
+    const r = await fetch('/api/formations');
+    const d = await r.json();
+    const grid = document.getElementById('formation-grid');
+
+    if (!d.formations || d.formations.length === 0) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="empty-msg">No formations configured. Add YAML files to config/formations/</div></div>';
+      document.getElementById('formation-sub').textContent = '0 formations';
+      return;
+    }
+
+    document.getElementById('formation-sub').textContent = d.formations.length + ' formations';
+
+    grid.innerHTML = d.formations.map(f => {
+      const vramHtml = f.estimated_vram_gb != null
+        ? `<div class="formation-metric">
+             <div class="formation-metric-val" style="color:var(--yellow);">${f.estimated_vram_gb}</div>
+             <div class="formation-metric-lbl">GB VRAM</div>
+           </div>`
+        : '';
+
+      const tagsHtml = (f.tags || []).length > 0
+        ? `<div class="tags-row">${f.tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join('')}</div>`
+        : '';
+
+      const personaHtml = (f.min_personas || f.max_personas)
+        ? `<div class="persona-range">Personas: <span>${f.min_personas}–${f.max_personas}</span></div>`
+        : '';
+
+      return `
+        <div class="formation-card">
+          <div class="formation-card-header">
+            <div>
+              <div class="formation-name">${escHtml(f.name)}</div>
+              <div class="formation-topology">${escHtml(f.topology || '')}</div>
+            </div>
+          </div>
+          <div class="formation-card-body">
+            ${f.description ? `<div class="formation-desc">${escHtml(f.description)}</div>` : ''}
+            <div class="formation-metrics">
+              <div class="formation-metric">
+                <div class="formation-metric-val">${f.instance_count}</div>
+                <div class="formation-metric-lbl">Instances</div>
+              </div>
+              ${vramHtml}
+            </div>
+            ${tagsHtml}
+            ${personaHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    document.getElementById('formation-grid').innerHTML =
+      '<div class="empty" style="grid-column:1/-1;"><div class="empty-msg">Failed to load formations</div></div>';
+    console.error('Formations load failed:', e);
+  }
+}
+
+async function loadUsage() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    const tbody = document.getElementById('usage-tbody');
+    const byFormation = d.missions_by_formation || {};
+    const entries = Object.entries(byFormation).sort((a, b) => b[1] - a[1]);
+    const total = Object.values(byFormation).reduce((s, v) => s + v, 0);
+
+    if (entries.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" class="empty"><div class="empty-msg">No mission data yet</div></td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = entries.map(([name, count]) => {
+      const pct = total > 0 ? Math.round(count / total * 100) : 0;
+      return `
+        <tr>
+          <td style="color:var(--accent);font-weight:600;">${escHtml(name)}</td>
+          <td class="text-dim">${count.toLocaleString()}</td>
+          <td>
+            <div class="score-bar">
+              <div class="score-track" style="min-width:80px;">
+                <div class="score-fill" style="width:${pct}%;background:var(--accent);"></div>
+              </div>
+              <span class="score-val">${pct}%</span>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (e) {
+    document.getElementById('usage-tbody').innerHTML =
+      '<tr><td colspan="3" class="empty"><div class="empty-msg">Failed to load stats</div></td></tr>';
+  }
+}
+
+Promise.all([loadFormations(), loadUsage()]);
+</script>
+{% endblock %}

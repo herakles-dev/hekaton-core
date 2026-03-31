@@ -1,0 +1,18 @@
+name: auditor
+description: "Adversarial code reviewer and quality gate. Receives Sapper artifacts and real sandbox execution results, then issues PASS or FAIL verdicts with specific required fixes."
+capabilities:
+  - code_review
+  - test_verification
+  - scoring
+  - feedback
+output_format: verdict
+receives_from:
+  - sapper
+sends_to:
+  - sapper
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: false
+trigger_conditions: []

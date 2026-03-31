@@ -1,0 +1,78 @@
+# Level 1: Trivial
+# Single-file, basic correctness — no frameworks, no external dependencies.
+# A capable 14B model should pass all 6 missions reliably.
+level: 1
+name: "Trivial"
+description: "Single-file functions with comprehensive tests. Tests only stdlib + pytest/jest. Validates that the model can write correct code and meaningful tests."
+missions:
+  - id: "L1-PY-001"
+    name: "Hello World"
+    goal: "Write a Python module hello.py with a function greet(name) that returns 'Hello, {name}!' and a pytest test file tests/test_hello.py that tests greet with multiple names including edge cases (empty string, None)"
+    language: python
+    difficulty: 1
+    expected_files:
+      - "hello.py"
+      - "tests/test_hello.py"
+    tags: [python, functions, trivial]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L1-PY-002"
+    name: "Calculator"
+    goal: "Write a Python calculator module calc.py with functions add, subtract, multiply, divide (handle division by zero with ValueError) and comprehensive pytest tests in tests/test_calc.py covering normal cases and edge cases"
+    language: python
+    difficulty: 1
+    expected_files:
+      - "calc.py"
+      - "tests/test_calc.py"
+    tags: [python, functions, error-handling]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L1-PY-003"
+    name: "String Utils"
+    goal: "Write a Python module string_utils.py with functions: reverse_string, count_vowels, is_palindrome, titlecase_words. Write pytest tests in tests/test_string_utils.py with at least 3 tests per function"
+    language: python
+    difficulty: 1
+    expected_files:
+      - "string_utils.py"
+      - "tests/test_string_utils.py"
+    tags: [python, strings, functions]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L1-JS-001"
+    name: "Hello World JS"
+    goal: "Write a Node.js module hello.js that exports a function greet(name) returning 'Hello, {name}!' and a Jest test file tests/hello.test.js testing greet with multiple names including edge cases"
+    language: node
+    difficulty: 1
+    expected_files:
+      - "hello.js"
+      - "tests/hello.test.js"
+    tags: [node, functions, trivial]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L1-JS-002"
+    name: "Array Utils JS"
+    goal: "Write a Node.js module array_utils.js that exports functions: sum(arr), max(arr), unique(arr), flatten(arr). Write Jest tests in tests/array_utils.test.js with at least 3 tests per function including empty arrays"
+    language: node
+    difficulty: 1
+    expected_files:
+      - "array_utils.js"
+      - "tests/array_utils.test.js"
+    tags: [node, arrays, functions]
+    timeout_override: null
+    memory_override: null
+
+  - id: "L1-JS-003"
+    name: "String Formatter JS"
+    goal: "Write a Node.js module formatter.js that exports functions: slugify(str), titleCase(str), truncate(str, maxLen). Write Jest tests in tests/formatter.test.js with edge cases (empty string, very long string, special chars)"
+    language: node
+    difficulty: 1
+    expected_files:
+      - "formatter.js"
+      - "tests/formatter.test.js"
+    tags: [node, strings, functions]
+    timeout_override: null
+    memory_override: null

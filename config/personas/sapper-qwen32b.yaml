@@ -1,0 +1,27 @@
+# Formation E: Qwen2.5-Coder-32B — Heavy Hitter primary Sapper (Sprint 30)
+# Upgraded from 14B: dramatically better at multi-file, complex integration tasks.
+# HumanEval: 92.7% (32B) vs 88.4% (7B) vs ~90% (14B). Worth the 25GB HBM3e.
+name: sapper-qwen32b
+role: builder
+description: "Primary code generator for complex multi-file projects. 32B model handles cross-file integration, complex algorithms, and full-stack builds that 14B struggles with."
+model:
+  primary: "Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+  fallback: "claude-sonnet-4-20250514"
+  quantization: AWQ-INT4
+  max_tokens: 4096
+  temperature: 0.2
+  max_model_len: 8192
+scope:
+  produces: ["code", "tests", "project_files", "setup_scripts"]
+  cannot_produce: ["verdict", "sitrep"]
+zmq:
+  receives_from: ["architect"]
+  sends_to: ["auditor"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8001
+  gpu_memory_utilization: 0.25   # 32B AWQ ~25GB on 96GB
+  served_model_name: "sapper"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/sapper.md"

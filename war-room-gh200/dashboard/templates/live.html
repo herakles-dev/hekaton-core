@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+{% block title %}Live — Hekaton War Room{% endblock %}
+{% block topbar_title %}Live Monitoring{% endblock %}
+
+{% block head %}
+<style>
+  .live-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+    height: calc(100vh - 110px);
+  }
+
+  .active-missions {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text);
+  }
+
+  .mission-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .mission-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .mission-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mission-block-id {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .mission-block-target {
+    font-size: 11px;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+
+  .rounds-feed {
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 6px 0;
+  }
+
+  .round-event {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    animation: slideIn 0.2s ease;
+    font-size: 11px;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .persona-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .round-event-info { flex: 1; color: var(--text-dim); }
+  .round-event-info strong { color: var(--text); }
+
+  /* Event feed (right column) */
+  .event-feed {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .feed-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .feed-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--bg3);
+    font-size: 11px;
+    animation: slideIn 0.2s ease;
+  }
+
+  .feed-item:last-child { border-bottom: none; }
+
+  .feed-type {
+    flex-shrink: 0;
+    width: 60px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding-top: 1px;
+  }
+
+  .feed-body { flex: 1; color: var(--text-dim); line-height: 1.5; }
+  .feed-time { flex-shrink: 0; color: var(--text-dim); font-size: 10px; opacity: 0.6; }
+
+  .feed-type-round    { color: var(--accent); }
+  .feed-type-complete { color: var(--green); }
+  .feed-type-conn     { color: var(--text-dim); }
+
+  /* Toast notifications */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .toast {
+    min-width: 280px;
+    max-width: 360px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    animation: toastIn 0.25s ease;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  .toast.pass { border-left: 3px solid var(--green); }
+  .toast.fail { border-left: 3px solid var(--red); }
+
+  .toast-title {
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .toast.pass .toast-title { color: var(--green); }
+  .toast.fail .toast-title { color: var(--red); }
+
+  .toast-body { color: var(--text-dim); }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+
+  /* WS status */
+  #ws-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .no-missions {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 800px) {
+    .live-grid { grid-template-columns: 1fr; height: auto; }
+    .active-missions { min-height: 300px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+  <div class="page-title">Live Monitoring</div>
+  <div id="ws-indicator">
+    <span class="dot connecting" id="ws-dot"></span>
+    <span id="ws-label">Connecting...</span>
+  </div>
+</div>
+
+<div class="live-grid">
+  <!-- Active missions panel -->
+  <div class="active-missions">
+    <div class="panel-header">
+      <span class="panel-title">Active Missions</span>
+      <span id="active-count" class="text-dim text-sm">0 running</span>
+    </div>
+    <div class="mission-list" id="mission-list">
+      <div class="no-missions" id="no-missions-msg">
+        Waiting for active missions...
+      </div>
+    </div>
+  </div>
+
+  <!-- Event feed -->
+  <div class="event-feed">
+    <div class="panel-header">
+      <span class="panel-title">Event Feed</span>
+      <button onclick="clearFeed()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:11px;font-family:inherit;">clear</button>
+    </div>
+    <div class="feed-list" id="feed-list">
+      <div style="padding:12px;color:var(--text-dim);font-size:11px;">Waiting for events...</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PERSONA_COLORS = {
+  architect: '#39d0d8',
+  sapper:    '#bc6fc6',
+  auditor:   '#79c0ff',
+  scribe:    '#d29922',
+};
+
+function pColor(p) {
+  return PERSONA_COLORS[(p || '').toLowerCase()] || '#8b949e';
+}
+
+function escHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// State
+const activeMissions = new Map(); // mission_id -> {target, rounds:[]}
+let feedItems = [];
+let userScrolledUp = false;
+let ws = null;
+let reconnectTimer = null;
+
+function setWsStatus(state) {
+  const dot = document.getElementById('ws-dot');
+  const lbl = document.getElementById('ws-label');
+  if (state === 'connected') {
+    dot.className = 'dot';
+    lbl.textContent = 'Connected';
+  } else if (state === 'disconnected') {
+    dot.className = 'dot offline';
+    lbl.textContent = 'Disconnected — reconnecting...';
+  } else {
+    dot.className = 'dot connecting';
+    lbl.textContent = 'Connecting...';
+  }
+}
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/live`);
+
+  ws.onopen = () => {
+    setWsStatus('connected');
+    addFeedItem('conn', 'WebSocket connected', 'SYS');
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  };
+
+  ws.onclose = () => {
+    setWsStatus('disconnected');
+    addFeedItem('conn', 'Connection lost', 'SYS');
+    reconnectTimer = setTimeout(connectWS, 3000);
+  };
+
+  ws.onerror = () => setWsStatus('disconnected');
+
+  ws.onmessage = (evt) => {
+    try {
+      const msg = JSON.parse(evt.data);
+      handleMessage(msg);
+    } catch {}
+  };
+}
+
+function handleMessage(msg) {
+  if (msg.type === 'ping' || msg.type === 'connected') return;
+
+  if (msg.type === 'round') {
+    handleRound(msg);
+  } else if (msg.type === 'mission_complete') {
+    handleComplete(msg);
+  }
+}
+
+function handleRound(msg) {
+  const { mission_id, round_number, persona, verdict, score } = msg;
+  const shortId = (mission_id || '').slice(0, 12) + '…';
+
+  // Update or create mission block
+  if (!activeMissions.has(mission_id)) {
+    activeMissions.set(mission_id, { rounds: [] });
+    renderMissions();
+  }
+  const m = activeMissions.get(mission_id);
+  m.rounds.push(msg);
+
+  // Update the rounds feed for this mission
+  const feedEl = document.getElementById('rounds-feed-' + CSS.escape(mission_id));
+  if (feedEl) {
+    const color = pColor(persona);
+    const verdictStr = verdict === 'PASS' ? '<span class="badge badge-pass" style="font-size:10px;">PASS</span>'
+                     : verdict === 'FAIL' ? '<span class="badge badge-fail" style="font-size:10px;">FAIL</span>' : '';
+    const scoreStr = score != null ? Math.round(score * 100) + '%' : '';
+    const el = document.createElement('div');
+    el.className = 'round-event';
+    el.innerHTML = `
+      <div class="persona-dot" style="background:${color}"></div>
+      <div class="round-event-info">
+        <strong style="color:${color}">${escHtml(persona || '?')}</strong>
+        round ${round_number} ${verdictStr} ${scoreStr ? '<span style="color:var(--text-dim)">' + scoreStr + '</span>' : ''}
+      </div>
+      <span class="text-xs text-dim">${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>
+    `;
+    feedEl.prepend(el);
+    // Keep max 20 per mission
+    while (feedEl.children.length > 20) feedEl.removeChild(feedEl.lastChild);
+  }
+
+  // Global feed
+  const scoreStr = score != null ? ' · ' + Math.round(score * 100) + '%' : '';
+  addFeedItem('round',
+    `${escHtml(persona || '?')} / ${shortId} · Rd ${round_number}${scoreStr}` +
+    (verdict ? ` · ${verdict}` : ''),
+    'RND'
+  );
+
+  updateActiveCount();
+}
+
+function handleComplete(msg) {
+  const { mission_id, success, final_score } = msg;
+  const shortId = (mission_id || '').slice(0, 12) + '…';
+
+  // Remove from active
+  activeMissions.delete(mission_id);
+  renderMissions();
+  updateActiveCount();
+
+  // Feed
+  const scoreStr = final_score != null ? ' · score ' + Math.round(final_score * 100) + '%' : '';
+  addFeedItem('complete',
+    `Mission ${shortId} ${success ? 'PASSED' : 'FAILED'}${scoreStr}`,
+    success ? 'DONE' : 'FAIL'
+  );
+
+  // Toast
+  showToast(success, mission_id, final_score);
+}
+
+function renderMissions() {
+  const list = document.getElementById('mission-list');
+  const noMsg = document.getElementById('no-missions-msg');
+
+  if (activeMissions.size === 0) {
+    list.innerHTML = '';
+    noMsg.style.display = 'block';
+    list.appendChild(noMsg);
+    return;
+  }
+
+  noMsg.style.display = 'none';
+  // Only re-render blocks that are new (don't wipe existing ones)
+  const existingIds = new Set([...list.querySelectorAll('.mission-block')].map(el => el.dataset.id));
+
+  for (const [mid, m] of activeMissions) {
+    if (!existingIds.has(mid)) {
+      const block = document.createElement('div');
+      block.className = 'mission-block';
+      block.dataset.id = mid;
+      const shortTarget = (m.target || mid).slice(0, 30);
+      block.innerHTML = `
+        <div class="mission-block-header">
+          <span class="mission-block-id">${escHtml(mid.slice(0,14))}…</span>
+          <span class="badge badge-running">running</span>
+        </div>
+        <div class="mission-block-header" style="border:none;padding-top:4px;padding-bottom:6px;">
+          <span class="mission-block-target">${escHtml(shortTarget)}</span>
+        </div>
+        <div class="rounds-feed" id="rounds-feed-${escHtml(mid)}"></div>
+      `;
+      list.prepend(block);
+    }
+  }
+
+  // Remove stale blocks
+  list.querySelectorAll('.mission-block').forEach(el => {
+    if (!activeMissions.has(el.dataset.id)) el.remove();
+  });
+}
+
+function updateActiveCount() {
+  document.getElementById('active-count').textContent = activeMissions.size + ' running';
+}
+
+function addFeedItem(type, text, typeLabel) {
+  const feedList = document.getElementById('feed-list');
+  const isAtBottom = feedList.scrollHeight - feedList.scrollTop - feedList.clientHeight < 30;
+
+  // Remove placeholder
+  const placeholder = feedList.querySelector('div:not(.feed-item)');
+  if (placeholder) placeholder.remove();
+
+  const el = document.createElement('div');
+  el.className = 'feed-item';
+  const typeClass = type === 'round' ? 'feed-type-round'
+                  : type === 'complete' ? 'feed-type-complete'
+                  : 'feed-type-conn';
+  el.innerHTML = `
+    <span class="feed-type ${typeClass}">${escHtml(typeLabel)}</span>
+    <span class="feed-body">${text}</span>
+    <span class="feed-time">${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>
+  `;
+  feedList.prepend(el);
+
+  // Keep max 100
+  while (feedList.children.length > 100) feedList.removeChild(feedList.lastChild);
+}
+
+function clearFeed() {
+  const feedList = document.getElementById('feed-list');
+  feedList.innerHTML = '<div style="padding:12px;color:var(--text-dim);font-size:11px;">Feed cleared.</div>';
+}
+
+function showToast(success, missionId, finalScore) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + (success ? 'pass' : 'fail');
+  const scoreStr = finalScore != null ? ' · ' + Math.round(finalScore * 100) + '%' : '';
+  toast.innerHTML = `
+    <div class="toast-title">${success ? 'MISSION PASSED' : 'MISSION FAILED'}</div>
+    <div class="toast-body">${escHtml((missionId || '').slice(0,20))}…${scoreStr}</div>
+  `;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// Monitor feed scroll
+document.getElementById('feed-list').addEventListener('scroll', function() {
+  userScrolledUp = (this.scrollHeight - this.scrollTop - this.clientHeight) > 50;
+});
+
+// Init
+connectWS();
+setWsStatus('connecting');
+</script>
+{% endblock %}

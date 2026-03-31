@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TurboQuant — Wireframe Layout Reference</title>
+<style>
+  /* -----------------------------------------------------------------------
+     Wireframe reference — shows layout structure and proportions only.
+     Colors are approximations of the design tokens, not final values.
+     Replace all placeholder boxes with actual content during implementation.
+  ----------------------------------------------------------------------- */
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base:       #0d1117;
+    --bg-surface:    #161b22;
+    --bg-surface-2:  #1c2128;
+    --bg-hover:      #21262d;
+    --text-primary:  #e6edf3;
+    --text-secondary:#8b949e;
+    --text-tertiary: #484f58;
+    --border:        #30363d;
+    --accent:        #f0a030;
+    --math:          #2dd4bf;
+    --success:       #3fb950;
+    --warning:       #d29922;
+    --error:         #f85149;
+    --info:          #388bfd;
+    --font-heading:  'Segoe UI', sans-serif;
+    --font-body:     Georgia, serif;
+    --font-mono:     'Courier New', monospace;
+  }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Wireframe placeholder utility */
+  .placeholder {
+    background: var(--bg-surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-align: center;
+    padding: 8px;
+  }
+  .placeholder-accent {
+    background: rgba(240, 160, 48, 0.06);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .placeholder-math {
+    background: rgba(45, 212, 191, 0.06);
+    border-color: var(--math);
+    color: var(--math);
+  }
+  .placeholder-success {
+    background: rgba(63, 185, 80, 0.1);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  /* Layout helpers */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  .container-wide { max-width: 960px; margin: 0 auto; padding: 0 32px; }
+  .container-prose { max-width: 720px; margin: 0 auto; padding: 0 32px; }
+  .row { display: flex; gap: 24px; align-items: flex-start; }
+  .col { flex: 1; }
+  .col-40 { flex: 0 0 40%; }
+  .col-60 { flex: 0 0 60%; }
+  .col-50 { flex: 0 0 50%; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .section { padding: 80px 0; position: relative; }
+  .section-alt { background: var(--bg-surface); }
+  .section-grid {
+    background-image:
+      linear-gradient(rgba(48,54,61,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(48,54,61,0.4) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Section labels */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .section-heading {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+  }
+  .prose-intro {
+    max-width: 68ch;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 40px;
+  }
+
+  /* -----------------------------------------------------------------------
+     Progress bar (fixed top)
+  ----------------------------------------------------------------------- */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0;
+    background: var(--accent);
+    z-index: 999;
+    /* JS sets width dynamically */
+  }
+  .progress-bar-demo { width: 30%; } /* Demo fill for wireframe */
+
+  /* -----------------------------------------------------------------------
+     Sticky nav dots (fixed right)
+  ----------------------------------------------------------------------- */
+  .nav-dots {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 2px solid var(--text-tertiary);
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-dot.active {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .nav-dot-label {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    pointer-events: none;
+    display: none;
+  }
+  .nav-dot:hover .nav-dot-label { display: block; }
+
+  /* -----------------------------------------------------------------------
+     SECTION 1: Hero
+  ----------------------------------------------------------------------- */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 96px 0;
+  }
+  .hero-canvas {
+    position: absolute;
+    right: 0; top: 0;
+    width: 55%;
+    height: 100%;
+    opacity: 0.4;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    padding: 0 64px;
+  }
+  .hero-pre-heading {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+  }
+  .hero-sub {
+    font-family: var(--font-body);
+    font-size: 18px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    max-width: 52ch;
+  }
+  .hero-hook {
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--accent);
+    line-height: 1.5;
+    max-width: 48ch;
+  }
+  .scroll-indicator {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .chevrons { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .chevron { width: 12px; height: 7px; border-bottom: 2px solid var(--text-tertiary); border-right: 2px solid var(--text-tertiary); transform: rotate(45deg); }
+  .chevron:nth-child(2) { opacity: 0.6; }
+  .chevron:nth-child(3) { opacity: 0.3; }
+
+  /* -----------------------------------------------------------------------
+     SECTION 2: The Problem
+  ----------------------------------------------------------------------- */
+  .resource-monitor { gap: 32px; }
+  .memory-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+  }
+  .memory-bar-label {
+    width: 120px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-family: var(--font-mono);
+  }
+  .memory-bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--bg-surface-2);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+  }
+  .memory-bar-weights {
+    background: var(--info);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 10px;
+    color: white;
+    white-space: nowrap;
+  }
+  .memory-bar-kv {
+    background: var(--warning);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 10px;
+    color: white;
+    white-space: nowrap;
+  }
+  .memory-bar-value {
+    width: 48px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .slider-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .slider-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+  .slider-track {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    position: relative;
+    margin: 32px 0 20px;
+  }
+  .slider-fill {
+    height: 100%;
+    width: 40%;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .slider-thumb {
+    width: 20px; height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 40%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 4px rgba(240,160,48,0.15);
+  }
+  .slider-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: center;
+  }
+  .callout-box {
+    margin-top: 24px;
+    padding: 16px;
+    background: rgba(248,81,73,0.08);
+    border: 1px solid var(--error);
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .bottom-callout {
+    text-align: center;
+    margin-top: 48px;
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* -----------------------------------------------------------------------
+     SECTION 3: The Insight
+  ----------------------------------------------------------------------- */
+  .insight-viz {
+    display: flex;
+    gap: 24px;
+    height: 400px;
+    margin-bottom: 40px;
+  }
+  .pull-quote {
+    background: var(--bg-surface);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 32px rgba(240,160,48,0.1);
+    border-radius: 8px;
+    padding: 32px 40px;
+    max-width: 60ch;
+    margin: 0 auto;
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  /* -----------------------------------------------------------------------
+     SECTION 4: The Grid
+  ----------------------------------------------------------------------- */
+  .lloyd-viz {
+    height: 360px;
+    margin: 32px 0;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metrics-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .metric-box {
+    flex: 1;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+  .metric-number {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .metric-label { font-size: 12px; color: var(--text-secondary); }
+
+  /* -----------------------------------------------------------------------
+     SECTION 5: The Fix
+  ----------------------------------------------------------------------- */
+  .comparison-col {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .comparison-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .pill-error { background: rgba(248,81,73,0.2); color: var(--error); }
+  .pill-success { background: rgba(63,185,80,0.2); color: var(--success); }
+
+  /* -----------------------------------------------------------------------
+     SECTION 6: The Proof
+  ----------------------------------------------------------------------- */
+  .theorem-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .theorem-header {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .theorem-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .theorem-statement {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.6;
+    max-width: 64ch;
+    color: var(--text-primary);
+  }
+  .theorem-toggle {
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-top: 4px;
+    flex-shrink: 0;
+  }
+  .theorem-body {
+    border-top: 1px solid var(--border);
+    padding: 20px 24px;
+    background: rgba(240,160,48,0.03);
+  }
+
+  /* -----------------------------------------------------------------------
+     SECTION 7: The Application
+  ----------------------------------------------------------------------- */
+  .formation-topology {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .topology-lane {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .topology-lane-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    width: 70px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .model-card {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    min-width: 140px;
+  }
+  .model-role-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: white;
+  }
+  .role-architect { background: #7c3aed; }
+  .role-sapper     { background: #0369a1; }
+  .role-auditor    { background: #b45309; }
+  .role-command    { background: #065f46; }
+  .role-researcher { background: #831843; }
+  .role-worker     { background: var(--text-tertiary); }
+  .model-name { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); }
+  .model-port { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+  .model-kv   { font-size: 10px; margin-top: 4px; }
+  .arrow-connector {
+    width: 24px; height: 2px;
+    background: var(--accent);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .arrow-connector::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: -4px;
+    border: 5px solid transparent;
+    border-left-color: var(--accent);
+  }
+  .loop-arrow {
+    font-size: 11px;
+    color: var(--accent);
+    margin-left: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .before-after-toggle {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .toggle-pill {
+    display: flex;
+    background: var(--bg-surface-2);
+    border-radius: 100px;
+    padding: 4px;
+    border: 1px solid var(--border);
+  }
+  .toggle-option {
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+  .toggle-option.active {
+    background: var(--accent);
+    color: #0d1117;
+    font-weight: 600;
+  }
+
+  .calculator-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 480px;
+    margin: 32px auto;
+    text-align: center;
+  }
+  .option-cards { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+  .option-card {
+    width: 140px;
+    padding: 16px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+  .option-card.active {
+    border-color: var(--accent);
+    background: rgba(240,160,48,0.08);
+    color: var(--text-primary);
+  }
+  .option-icon { font-size: 24px; margin-bottom: 8px; }
+
+  /* -----------------------------------------------------------------------
+     SECTION 8: Results
+  ----------------------------------------------------------------------- */
+  .metric-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .metric-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .metric-card-number {
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .metric-card-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .metric-card-sub { font-size: 11px; color: var(--text-tertiary); }
+
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .results-table th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  .results-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .results-table tr:nth-child(even) td { background: var(--bg-surface); }
+  .pass-pill { background: rgba(63,185,80,0.2); color: var(--success); }
+
+  /* -----------------------------------------------------------------------
+     SECTION 9: Code
+  ----------------------------------------------------------------------- */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .code-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+  .copy-btn {
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .code-body { padding: 20px 24px; font-family: var(--font-mono); font-size: 13px; line-height: 1.7; color: var(--text-secondary); overflow-x: auto; }
+  .code-keyword { color: #ff7b72; }
+  .code-string  { color: #a5d6ff; }
+  .code-number  { color: #79c0ff; }
+  .code-comment { color: var(--text-tertiary); font-style: italic; }
+  .code-fn      { color: var(--accent); }
+  .code-cls     { color: #ffa657; }
+
+  /* -----------------------------------------------------------------------
+     Section 10: Footer
+  ----------------------------------------------------------------------- */
+  footer {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    padding: 64px 0 32px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+  .footer-heading {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .wolfram-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: rgba(255,106,0,0.1);
+    border: 1px solid rgba(255,106,0,0.25);
+    border-radius: 5px;
+    color: #ff8c42;
+    font-size: 11px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .wolfram-link:hover { background: rgba(255,106,0,0.18); }
+  .wolfram-badge {
+    font-size: 11px;
+    font-weight: 800;
+    background: #ff6a00;
+    color: white;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+  .hekaton-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .hekaton-badge-dot {
+    width: 8px; height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+  }
+
+  /* -----------------------------------------------------------------------
+     Progressive section (expandable)
+  ----------------------------------------------------------------------- */
+  .progressive-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 8px 0;
+    border: none;
+    background: none;
+  }
+  .chevron-right {
+    width: 12px; height: 12px;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg);
+    transition: transform 300ms;
+  }
+  .progressive-content {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    margin-top: 8px;
+  }
+
+  /* -----------------------------------------------------------------------
+     Math block
+  ----------------------------------------------------------------------- */
+  .math-block {
+    background: var(--bg-surface);
+    border-left: 4px solid var(--math);
+    border-radius: 8px;
+    padding: 20px 28px;
+    margin: 16px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text-primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .math-formula { flex: 1; }
+  .math-explain-btn {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .math-highlight-accent { color: var(--accent); }
+  .math-highlight-math   { color: var(--math); }
+  .math-highlight-error  { color: var(--error); }
+  .math-highlight-success{ color: var(--success); }
+
+  /* Annotation labels */
+  .wireframe-note {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(45,212,191,0.15);
+    border: 1px solid var(--math);
+    color: var(--math);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- -----------------------------------------------------------------------
+     FIXED CHROME
+----------------------------------------------------------------------- -->
+<div class="progress-bar progress-bar-demo"></div>
+
+<nav class="nav-dots" aria-label="Section navigation">
+  <div class="nav-dot active">
+    <span class="nav-dot-label">Overview</span>
+  </div>
+  <div class="nav-dot"><span class="nav-dot-label">The Problem</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Key Insight</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Quantizer</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Correction</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Guarantees</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Hekaton</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Results</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">Code</span></div>
+  <div class="nav-dot"><span class="nav-dot-label">References</span></div>
+</nav>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 1 — HERO
+----------------------------------------------------------------------- -->
+<section id="hero" class="section section-grid">
+  <div class="hero-canvas">
+    <div class="placeholder" style="width:100%;height:100%;">
+      Three.js sphere (Three.js canvas, z-index 0)<br>
+      ~400 dots on unit sphere S^(d-1)<br>
+      Auto-rotation 0.003 rad/frame<br>
+      Accent-colored dots at 60% opacity<br>
+      [replaced by static SVG on mobile]
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-pre-heading">ICLR 2026 &middot; Google Research</div>
+    <h1 class="hero-title">Making AI Remember<br>More with Less</h1>
+    <p class="hero-sub">TurboQuant compresses an LLM&rsquo;s working memory 5&times; with near-zero accuracy loss — without retraining.</p>
+    <p class="hero-hook">&ldquo;What if you could run 5 more AI models on the same hardware?&rdquo;</p>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="chevrons">
+      <div class="chevron"></div>
+      <div class="chevron"></div>
+      <div class="chevron"></div>
+    </div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 2 — THE PROBLEM
+----------------------------------------------------------------------- -->
+<section id="problem" class="section" style="position:relative;">
+  <div class="wireframe-note">Section 2 — The Problem</div>
+  <div class="container">
+    <div class="section-label">The Problem</div>
+    <h2 class="section-heading">Why AI Memory is Expensive</h2>
+    <p class="prose-intro">
+      Every token in a conversation occupies space in the KV cache — the GPU&rsquo;s working memory for attention.
+      With 10 models running simultaneously, this adds up fast.
+    </p>
+
+    <div class="row resource-monitor" style="align-items:stretch;">
+      <div class="col-60">
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;font-weight:600;">
+          FORMATION D — MEMORY RESOURCE MONITOR
+          <span style="margin-left:16px;font-size:10px;font-weight:400;">
+            <span style="color:var(--info);">&#9632;</span> Model weights &nbsp;
+            <span style="color:var(--warning);">&#9632;</span> KV cache (reactive)
+          </span>
+        </div>
+
+        <!-- 10 model rows -->
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#a78bfa;">architect</span><br><span style="color:var(--text-tertiary);">Phi-4 14B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:55%;">8.5GB</div>
+            <div class="memory-bar-kv" style="width:22%;">3.2GB</div>
+          </div>
+          <div class="memory-bar-value">11.7</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#60a5fa;">sapper</span><br><span style="color:var(--text-tertiary);">Qwen2.5-C 14B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:54%;">8.2GB</div>
+            <div class="memory-bar-kv" style="width:20%;">3.0GB</div>
+          </div>
+          <div class="memory-bar-value">11.2</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#fb923c;">auditor</span><br><span style="color:var(--text-tertiary);">DeepSeek-R1 7B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:25%;">4.0GB</div>
+            <div class="memory-bar-kv" style="width:3%;">0.45</div>
+          </div>
+          <div class="memory-bar-value">4.5</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#60a5fa;">sapper_2</span><br><span style="color:var(--text-tertiary);">Qwen2.5-C 7B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:24%;">4.0GB</div>
+            <div class="memory-bar-kv" style="width:6%;">0.90</div>
+          </div>
+          <div class="memory-bar-value">4.9</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#fb923c;">auditor_2</span><br><span style="color:var(--text-tertiary);">DeepSeek-R1 7B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:25%;">4.0GB</div>
+            <div class="memory-bar-kv" style="width:1.5%;">0.22</div>
+          </div>
+          <div class="memory-bar-value">4.2</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#34d399;">command</span><br><span style="color:var(--text-tertiary);">Qwen2.5 7B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:24%;">3.9GB</div>
+            <div class="memory-bar-kv" style="width:3%;">0.45</div>
+          </div>
+          <div class="memory-bar-value">4.4</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:var(--text-secondary);">worker</span><br><span style="color:var(--text-tertiary);">Qwen2.5 3B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:12%;">2.0GB</div>
+            <div class="memory-bar-kv" style="width:1%;">0.18</div>
+          </div>
+          <div class="memory-bar-value">2.2</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:var(--text-secondary);">reasoner</span><br><span style="color:var(--text-tertiary);">Qwen2.5 3B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:12%;">2.0GB</div>
+            <div class="memory-bar-kv" style="width:2%;">0.36</div>
+          </div>
+          <div class="memory-bar-value">2.4</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:var(--text-secondary);">executor</span><br><span style="color:var(--text-tertiary);">Qwen2.5 3B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:12%;">2.0GB</div>
+            <div class="memory-bar-kv" style="width:2%;">0.36</div>
+          </div>
+          <div class="memory-bar-value">2.4</div>
+        </div>
+        <div class="memory-bar-row">
+          <div class="memory-bar-label"><span style="color:#f472b6;">researcher</span><br><span style="color:var(--text-tertiary);">Qwen2.5 3B</span></div>
+          <div class="memory-bar-track">
+            <div class="memory-bar-weights" style="width:12%;">2.0GB</div>
+            <div class="memory-bar-kv" style="width:1.5%;">0.24</div>
+          </div>
+          <div class="memory-bar-value">2.2</div>
+        </div>
+
+        <!-- GPU total line -->
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
+          <span>GPU Total Capacity: 96.0 GB</span>
+          <span style="color:var(--warning);">Used: ~50 GB &nbsp; KV Cache: ~9.4 GB</span>
+        </div>
+      </div>
+
+      <div class="col-40">
+        <div class="slider-panel">
+          <div class="slider-label">Conversation Length (tokens)</div>
+          <div class="slider-value">8,192</div>
+          <div class="slider-track">
+            <div class="slider-fill"></div>
+            <div class="slider-thumb"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-tertiary);font-family:var(--font-mono);">
+            <span>512</span><span>8K</span><span>16K</span><span>32K</span>
+          </div>
+          <div class="callout-box">
+            On a $50,000 GPU with 96GB memory, conversation memory alone consumes <strong>9GB at 8K context</strong> across Formation D.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-callout">
+      TurboQuant shrinks the amber bars by 5&times; &mdash; without touching the blue.
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 3 — THE INSIGHT
+----------------------------------------------------------------------- -->
+<section id="insight" class="section section-grid" style="position:relative;">
+  <div class="wireframe-note">Section 3 — The Insight</div>
+  <div class="container">
+    <div class="section-label">The Key Insight</div>
+    <h2 class="section-heading">Random Rotation Makes Chaos Predictable</h2>
+    <p class="prose-intro">
+      Before rotation, coordinates of a high-dimensional vector are all different sizes.
+      After a Haar-distributed random rotation, something remarkable happens: every coordinate
+      independently follows the same known distribution.
+    </p>
+
+    <div class="insight-viz">
+      <div class="col-50 placeholder placeholder-accent" style="height:100%;">
+        D3.js Scatter Plot<br><br>
+        500 unit vectors (2D projection)<br>
+        "Before" state: scattered, asymmetric<br>
+        "After" state: rotated, coordinates cluster near 0<br><br>
+        [Interactive: rotation angle slider 0°–360°]<br>
+        Spring-easing on transform
+      </div>
+      <div class="col-50 placeholder placeholder-math" style="height:100%;">
+        D3.js Histogram (live update)<br><br>
+        x-coordinates of scatter, 30 bins<br>
+        "Before": rough distribution<br>
+        "After": smooth bell curve<br><br>
+        Overlaid curve: Beta((d-1)/2, (d-1)/2)<br>
+        [accent color, stroke-only, 2px]<br><br>
+        Histogram bars: math-highlight color
+      </div>
+    </div>
+
+    <div class="pull-quote">
+      &ldquo;After rotation, every coordinate independently follows the same known distribution
+      &mdash; regardless of the original vector&rsquo;s values.&rdquo;
+    </div>
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <button class="progressive-trigger">
+        <div class="chevron-right"></div>
+        Show the math
+      </button>
+    </div>
+    <div class="progressive-content container-prose" style="display:none;">
+      <div class="math-block">
+        <div class="math-formula">
+          f(x) = <span class="math-highlight-accent">C<sub>d</sub></span>
+          &middot; (1 &minus; x<sup>2</sup>)<sup class="math-highlight-success">(d&minus;3)/2</sup>
+          &nbsp;&nbsp; for x &isin; [&minus;1, 1]
+        </div>
+        <div class="math-explain-btn">?</div>
+      </div>
+      <div class="math-block">
+        <div class="math-formula">
+          High-d approx (d &ge; 64): &nbsp;
+          x<sub>i</sub> &sim; <span class="math-highlight-math">N(0, 1/d)</span>
+        </div>
+        <div class="math-explain-btn">?</div>
+      </div>
+      <a class="wolfram-link" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="wolfram-badge">WA</span>
+        Explore Beta((d-1)/2, (d-1)/2) &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 4 — THE GRID
+----------------------------------------------------------------------- -->
+<section id="grid" class="section section-alt section-grid" style="position:relative;">
+  <div class="wireframe-note">Section 4 — The Grid</div>
+  <div class="container">
+    <div class="section-label">The Quantizer</div>
+    <h2 class="section-heading">Snapping to Optimal Points</h2>
+    <p class="prose-intro">
+      Given a known distribution, the Lloyd-Max algorithm finds the best possible N buckets
+      to snap values into — minimizing the total squared reconstruction error.
+    </p>
+
+    <!-- Bit width slider -->
+    <div class="container-prose" style="margin-bottom:8px;">
+      <div class="slider-panel">
+        <div class="slider-label">Bit width</div>
+        <div class="slider-value" style="color:var(--accent);">3-bit</div>
+        <div class="slider-track">
+          <div class="slider-fill" style="width:66%;"></div>
+          <div class="slider-thumb" style="left:66%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-around;font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);">
+          <span>1-bit</span><span>2-bit</span><span>3-bit</span><span>4-bit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lloyd-viz placeholder placeholder-accent">
+      D3.js Lloyd-Max Visualization (responsive to bit-width slider)<br><br>
+      x-axis: [-1, +1] coordinate range<br>
+      Background fill: Beta/Gaussian bell curve in bg-surface-2<br>
+      Vertical black lines: quantization boundaries (2^bits &minus; 1 lines)<br>
+      Centroid dots: circles on x-axis at each centroid (accent color, 8px)<br>
+      Color regions: alternating subtle fills between boundaries<br>
+      MSE error shading: per-region spread area (shrinks as bits increase)<br><br>
+      At 3-bit: 8 regions visible, 8 centroid dots, reasonable MSE shading<br>
+      At 4-bit: 16 regions, very small MSE shading, nearly optimal
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-number" style="color:var(--text-primary);">8</div>
+        <div class="metric-label">Quantization levels</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-number" style="color:var(--success);">0.0031</div>
+        <div class="metric-label">MSE Error (normalized)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-number" style="color:var(--accent);">5.3&times;</div>
+        <div class="metric-label">Compression (FP16 &rarr; 3-bit)</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;text-align:center;">
+      <button class="progressive-trigger">
+        <div class="chevron-right"></div>
+        Show the math
+      </button>
+    </div>
+    <div class="progressive-content" style="display:none;">
+      <div class="math-block container-prose">
+        <div class="math-formula">
+          c<sub>k</sub> = <span class="math-highlight-accent">&int;<sub>b<sub>k&minus;1</sub></sub><sup>b<sub>k</sub></sup> x f(x) dx</span>
+          / <span class="math-highlight-math">&int;<sub>b<sub>k&minus;1</sub></sub><sup>b<sub>k</sub></sup> f(x) dx</span>
+        </div>
+        <div class="math-explain-btn">?</div>
+      </div>
+      <a class="wolfram-link" href="#" target="_blank">
+        <span class="wolfram-badge">WA</span>
+        Lloyd-Max optimal quantizer &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 5 — THE FIX
+----------------------------------------------------------------------- -->
+<section id="fix" class="section" style="position:relative;">
+  <div class="wireframe-note">Section 5 — The Fix</div>
+  <div class="container">
+    <div class="section-label">The Correction</div>
+    <h2 class="section-heading">Correcting the Bias</h2>
+    <p class="prose-intro">
+      MSE quantization for keys introduces a systematic bias in attention scores.
+      TurboQuantProd adds a 1-bit QJL correction to produce unbiased inner product estimates.
+    </p>
+
+    <div class="row" style="margin-bottom:32px;">
+      <div class="col-50 comparison-col">
+        <div class="comparison-title">
+          MSE-only &nbsp;<span class="pill pill-error">biased</span>
+        </div>
+        <div class="placeholder placeholder-accent" style="height:220px;">
+          D3.js scatter: true inner product (x) vs estimate (y)<br>
+          Points drift above the y=x diagonal<br>
+          Orange color scheme<br>
+          Error annotation: "Systematic drift"
+        </div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:12px;text-align:center;">
+          Estimates diverge with sequence length
+        </div>
+      </div>
+      <div class="col-50 comparison-col">
+        <div class="comparison-title">
+          MSE + QJL &nbsp;<span class="pill pill-success">unbiased</span>
+        </div>
+        <div class="placeholder placeholder-math" style="height:220px;">
+          D3.js scatter: same axes<br>
+          Points centered on y=x diagonal<br>
+          Teal/success color scheme<br>
+          y=x guide line shown as dashed accent
+        </div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:12px;text-align:center;">
+          Estimates remain centered at any length
+        </div>
+      </div>
+    </div>
+
+    <div class="math-block container-prose">
+      <div class="math-formula">
+        &langle;&hat;x, y&rangle;<sub>TQ</sub> =
+        <span class="math-highlight-accent">&langle;&hat;x, y&rangle;<sub>MSE</sub></span>
+        + <span class="math-highlight-math">&Delta;&hat;<sub>QJL</sub></span>
+      </div>
+      <div class="math-explain-btn">?</div>
+    </div>
+
+    <div style="margin-top:24px;text-align:center;">
+      <button class="progressive-trigger">
+        <div class="chevron-right"></div>
+        Show the math
+      </button>
+    </div>
+    <div class="progressive-content" style="display:none;">
+      <a class="wolfram-link" href="#" target="_blank">
+        <span class="wolfram-badge">WA</span>
+        Johnson-Lindenstrauss lemma &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 6 — THE PROOF
+----------------------------------------------------------------------- -->
+<section id="proof" class="section section-alt section-grid" style="position:relative;">
+  <div class="wireframe-note">Section 6 — The Proof</div>
+  <div class="container">
+    <div class="section-label">The Guarantees</div>
+    <h2 class="section-heading">Near-Optimal by Mathematics</h2>
+    <p class="prose-intro">TurboQuant is not a heuristic. Three theorems bound its behavior precisely.</p>
+
+    <!-- Theorem 1 -->
+    <div class="theorem-card">
+      <div class="theorem-header">
+        <div>
+          <div class="theorem-label">Theorem 1 &mdash; MSE Distortion Bound</div>
+          <div class="theorem-statement">
+            TurboQuantMSE achieves distortion within 2.7&times; of the information-theoretic lower bound for any dimension d &ge; 1.
+          </div>
+        </div>
+        <div class="theorem-toggle">Show proof &darr;</div>
+      </div>
+      <div class="theorem-body">
+        <div class="placeholder" style="height:120px;margin-bottom:16px;">
+          Bar chart: TurboQuant MSE vs theoretical limit vs uniform quantizer<br>
+          TurboQuant: 2.7&times; above floor &bull; Uniform: ~4&times; above floor<br>
+          [animated draw-in on expansion]
+        </div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;">
+          Proof sketch: Rotational symmetry reduces the d-dimensional problem to scalar quantization of Beta-distributed coordinates. Lloyd-Max optimality and the Beta CDF bound complete the argument.
+        </p>
+        <a class="wolfram-link" href="#" target="_blank">
+          <span class="wolfram-badge">WA</span>
+          Rate-distortion bound (Gaussian source) &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Theorem 2 -->
+    <div class="theorem-card">
+      <div class="theorem-header">
+        <div>
+          <div class="theorem-label">Theorem 2 &mdash; Unbiasedness</div>
+          <div class="theorem-statement">
+            The TurboQuantProd estimator is unbiased: E[&langle;&hat;x<sub>TQ</sub>, y&rangle;] = &langle;x, y&rangle; for all x, y on the unit sphere.
+          </div>
+        </div>
+        <div class="theorem-toggle">Show proof &darr;</div>
+      </div>
+      <div class="theorem-body" style="display:none;">
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;">
+          Proof sketch: QJL estimator linearity and independence of the Haar rotation.
+        </p>
+        <a class="wolfram-link" href="#" target="_blank">
+          <span class="wolfram-badge">WA</span>
+          Unbiased estimator properties &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Theorem 3 -->
+    <div class="theorem-card">
+      <div class="theorem-header">
+        <div>
+          <div class="theorem-label">Theorem 3 &mdash; Lower Bound</div>
+          <div class="theorem-statement">
+            No scalar quantizer using b bits can achieve distortion below the information-theoretic lower bound. TurboQuant is within 2.7&times; of this bound.
+          </div>
+        </div>
+        <div class="theorem-toggle">Show proof &darr;</div>
+      </div>
+      <div class="theorem-body" style="display:none;">
+        <a class="wolfram-link" href="#" target="_blank">
+          <span class="wolfram-badge">WA</span>
+          Information-theoretic lower bound &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 7 — THE APPLICATION
+----------------------------------------------------------------------- -->
+<section id="application" class="section" style="position:relative;">
+  <div class="wireframe-note">Section 7 — The Application</div>
+  <div class="container">
+    <div class="section-label">Hekaton Integration</div>
+    <h2 class="section-heading">10 LLMs on One GPU</h2>
+    <p class="prose-intro">
+      Hekaton runs 10 language models on a single NVIDIA GH200 with 96GB of memory.
+      Without TurboQuant, long conversations push the system toward its limit.
+    </p>
+
+    <!-- Formation D topology -->
+    <div class="formation-topology">
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:20px;font-weight:600;letter-spacing:0.05em;">
+        FORMATION D &mdash; PRECISION SWARM TOPOLOGY
+      </div>
+
+      <!-- Primary lane -->
+      <div class="topology-lane">
+        <div class="topology-lane-label">Primary</div>
+        <div class="model-card">
+          <div class="model-role-pill role-architect">Architect</div>
+          <div class="model-name">Phi-4 14B AWQ</div>
+          <div class="model-port">:8000 &bull; 16K ctx</div>
+          <div class="model-kv"><span style="color:var(--warning);">FP16: 3.2GB</span> &rarr; <span style="color:var(--success);">TQ: 0.6GB</span></div>
+        </div>
+        <div class="arrow-connector"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-researcher">Researcher</div>
+          <div class="model-name">Qwen2.5 3B AWQ</div>
+          <div class="model-port">:8060 &bull; 4K ctx</div>
+          <div class="model-kv"><span style="color:var(--warning);">FP16: 0.24GB</span> &rarr; <span style="color:var(--success);">TQ: 0.05GB</span></div>
+        </div>
+        <div class="arrow-connector"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-sapper">Sapper</div>
+          <div class="model-name">Qwen2.5-C 14B AWQ</div>
+          <div class="model-port">:8001 &bull; 16K ctx</div>
+          <div class="model-kv"><span style="color:var(--warning);">FP16: 3.0GB</span> &rarr; <span style="color:var(--success);">TQ: 0.57GB</span></div>
+        </div>
+        <div class="arrow-connector"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-auditor">Auditor</div>
+          <div class="model-name">DeepSeek-R1 7B AWQ</div>
+          <div class="model-port">:8002 &bull; 8K ctx</div>
+          <div class="model-kv"><span style="color:var(--warning);">FP16: 0.45GB</span> &rarr; <span style="color:var(--success);">TQ: 0.09GB</span></div>
+        </div>
+        <div class="loop-arrow">&circlearrowleft; loop</div>
+      </div>
+
+      <!-- Secondary lane -->
+      <div class="topology-lane">
+        <div class="topology-lane-label">Secondary</div>
+        <div class="model-card">
+          <div class="model-role-pill role-sapper">Sapper 2</div>
+          <div class="model-name">Qwen2.5-C 7B AWQ</div>
+          <div class="model-port">:8010 &bull; 16K ctx</div>
+          <div class="model-kv"><span style="color:var(--warning);">FP16: 0.9GB</span> &rarr; <span style="color:var(--success);">TQ: 0.17GB</span></div>
+        </div>
+        <div class="arrow-connector"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-auditor">Auditor 2</div>
+          <div class="model-name">DeepSeek-R1 7B AWQ</div>
+          <div class="model-port">:8011 &bull; 4K ctx</div>
+          <div class="model-kv"><span style="color:var(--warning);">FP16: 0.22GB</span> &rarr; <span style="color:var(--success);">TQ: 0.04GB</span></div>
+        </div>
+        <div class="loop-arrow">&circlearrowleft; loop</div>
+      </div>
+
+      <!-- Autonomy cluster -->
+      <div class="topology-lane">
+        <div class="topology-lane-label">Autonomy</div>
+        <div class="model-card">
+          <div class="model-role-pill role-command">Command</div>
+          <div class="model-name">Qwen2.5 7B AWQ</div>
+          <div class="model-port">:8050 &bull; 8K ctx</div>
+        </div>
+        <div style="width:8px;"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-worker">Worker</div>
+          <div class="model-name">Qwen2.5 3B AWQ</div>
+          <div class="model-port">:8020 &bull; 4K ctx</div>
+        </div>
+        <div style="width:8px;"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-worker">Reasoner</div>
+          <div class="model-name">Qwen2.5 3B AWQ</div>
+          <div class="model-port">:8030 &bull; 4K ctx</div>
+        </div>
+        <div style="width:8px;"></div>
+        <div class="model-card">
+          <div class="model-role-pill role-worker">Executor</div>
+          <div class="model-name">Qwen2.5 3B AWQ</div>
+          <div class="model-port">:8040 &bull; 4K ctx</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before/After toggle -->
+    <div class="before-after-toggle">
+      <span style="font-size:13px;color:var(--text-secondary);">View:</span>
+      <div class="toggle-pill">
+        <div class="toggle-option">FP16 Baseline</div>
+        <div class="toggle-option active">TQ-3bit</div>
+      </div>
+    </div>
+
+    <!-- VRAM waterfall -->
+    <div class="placeholder" style="height:280px;margin-bottom:32px;">
+      VRAM Waterfall Chart (D3.js, reactive to Before/After toggle)<br><br>
+      10 rows (one per agent), horizontal stacked bars<br>
+      Segments: [weights / blue] [KV cache / warning→success on toggle] [overhead / tertiary]<br>
+      FP16 state: KV segments large (warning amber) &mdash; Total KV: ~9.4GB<br>
+      TQ state: KV segments shrink 5.3&times; (success green) &mdash; Total KV: ~1.8GB<br>
+      Headroom row at bottom: "Free: 9GB" &rarr; "Free: 16.6GB" on toggle<br>
+      600ms animated transition between states
+    </div>
+
+    <!-- Interactive calculator -->
+    <div class="calculator-card">
+      <div style="font-size:16px;font-weight:600;margin-bottom:16px;">What could you do with the freed memory?</div>
+      <div class="slider-label">Bit width</div>
+      <div class="slider-value" style="font-size:24px;">3-bit &nbsp;&middot;&nbsp; 5.3&times; compression</div>
+      <div class="slider-track" style="margin:20px 0;">
+        <div class="slider-fill" style="width:66%;"></div>
+        <div class="slider-thumb" style="left:66%;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-tertiary);margin-bottom:20px;">
+        <span>1-bit</span><span>2-bit</span><span>3-bit</span><span>4-bit</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">Memory freed: <strong style="color:var(--success);">7.6 GB</strong></div>
+      <div class="option-cards">
+        <div class="option-card">
+          <div class="option-icon">&#8596;</div>
+          Double Context<br><span style="color:var(--text-tertiary);">needs &ge;4GB</span>
+        </div>
+        <div class="option-card active">
+          <div class="option-icon">&#11014;</div>
+          Upgrade Models<br><span style="color:var(--text-secondary);">needs &ge;8GB</span>
+        </div>
+        <div class="option-card">
+          <div class="option-icon">&#43;</div>
+          Add 2 Agents<br><span style="color:var(--text-tertiary);">needs &ge;12GB</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:32px;font-family:var(--font-mono);font-size:14px;color:var(--accent);letter-spacing:0.08em;">
+      87GB total &nbsp;&bull;&nbsp; 7.6GB freed &nbsp;&bull;&nbsp; 5.3&times; compression &nbsp;&bull;&nbsp; 0.99+ cosine similarity
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 8 — THE RESULTS
+----------------------------------------------------------------------- -->
+<section id="results" class="section section-alt" style="position:relative;">
+  <div class="wireframe-note">Section 8 — The Results</div>
+  <div class="container">
+    <div class="section-label">Benchmark Results</div>
+    <h2 class="section-heading">What We Measured</h2>
+
+    <div class="metric-cards-grid">
+      <div class="metric-card">
+        <div class="metric-card-number" style="color:var(--success);">0.994</div>
+        <div class="metric-card-label">cosine similarity @ 3-bit</div>
+        <div class="metric-card-sub">near-perfect attention</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-number" style="color:var(--accent);">5.3&times;</div>
+        <div class="metric-card-label">compression at 3-bit</div>
+        <div class="metric-card-sub">FP16 &rarr; TQ-3bit KV</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-number" style="color:var(--accent);">9.2 GB</div>
+        <div class="metric-card-label">freed across Formation D</div>
+        <div class="metric-card-sub">17.4 GB &rarr; 8.2 GB KV</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-number" style="color:var(--success);">&lt;1%</div>
+        <div class="metric-card-label">decode overhead</div>
+        <div class="metric-card-sub">&lt;0.3ms per token</div>
+      </div>
+    </div>
+
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Head Dim</th>
+          <th>Bits</th>
+          <th>Cosine Sim</th>
+          <th>KV FP16</th>
+          <th>KV TQ</th>
+          <th>Savings</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>architect (Phi-4 14B)</td>
+          <td>128</td>
+          <td>3</td>
+          <td style="color:var(--success);">0.994</td>
+          <td>3.20 GB</td>
+          <td style="color:var(--success);">0.60 GB</td>
+          <td>2.60 GB</td>
+          <td><span class="pill pill-success">PASS</span></td>
+        </tr>
+        <tr>
+          <td>sapper (Coder 14B)</td>
+          <td>128</td>
+          <td>3</td>
+          <td style="color:var(--success);">0.993</td>
+          <td>3.00 GB</td>
+          <td style="color:var(--success);">0.57 GB</td>
+          <td>2.43 GB</td>
+          <td><span class="pill pill-success">PASS</span></td>
+        </tr>
+        <tr>
+          <td>auditor (DeepSeek-R1 7B)</td>
+          <td>128</td>
+          <td>3</td>
+          <td style="color:var(--success);">0.995</td>
+          <td>0.45 GB</td>
+          <td style="color:var(--success);">0.09 GB</td>
+          <td>0.36 GB</td>
+          <td><span class="pill pill-success">PASS</span></td>
+        </tr>
+        <tr>
+          <td>sapper_2 (Coder 7B)</td>
+          <td>128</td>
+          <td>3</td>
+          <td style="color:var(--success);">0.993</td>
+          <td>0.90 GB</td>
+          <td style="color:var(--success);">0.17 GB</td>
+          <td>0.73 GB</td>
+          <td><span class="pill pill-success">PASS</span></td>
+        </tr>
+        <tr>
+          <td>command (Qwen2.5 7B)</td>
+          <td>128</td>
+          <td>3</td>
+          <td style="color:var(--success);">0.994</td>
+          <td>0.45 GB</td>
+          <td style="color:var(--success);">0.09 GB</td>
+          <td>0.36 GB</td>
+          <td><span class="pill pill-success">PASS</span></td>
+        </tr>
+        <tr>
+          <td>worker (Qwen2.5 3B)</td>
+          <td>128</td>
+          <td>3</td>
+          <td style="color:var(--success);">0.996</td>
+          <td>0.18 GB</td>
+          <td style="color:var(--success);">0.03 GB</td>
+          <td>0.15 GB</td>
+          <td><span class="pill pill-success">PASS</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 9 — THE CODE
+----------------------------------------------------------------------- -->
+<section id="code" class="section" style="position:relative;">
+  <div class="wireframe-note">Section 9 — The Code</div>
+  <div class="container">
+    <div class="section-label">Implementation</div>
+    <h2 class="section-heading">Try It Yourself</h2>
+
+    <div class="row">
+      <div class="col-50 stack">
+        <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px;">Drop-in replacement for standard KV cache</div>
+        <div class="code-block">
+          <div class="code-block-header">
+            <span class="code-lang">python</span>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="code-body">
+<span class="code-keyword">from</span> research.turboquant.core <span class="code-keyword">import</span> <span class="code-cls">TurboQuantKVCache</span>
+
+<span class="code-comment"># Initialize once per model layer</span>
+cache = <span class="code-cls">TurboQuantKVCache</span>(
+    head_dim=<span class="code-number">128</span>,
+    num_kv_heads=<span class="code-number">8</span>,
+    bits=<span class="code-number">3</span>,      <span class="code-comment"># 1-4 bits supported</span>
+    seed=<span class="code-number">42</span>,
+)
+
+<span class="code-comment"># During generation</span>
+<span class="code-comment"># shape: (num_kv_heads, seq_len, head_dim)</span>
+cache.<span class="code-fn">append_kv</span>(new_keys, new_values)
+keys, values = cache.<span class="code-fn">get_values</span>()
+          </div>
+        </div>
+      </div>
+      <div class="col-50 stack">
+        <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px;">Enable globally in formation config</div>
+        <div class="code-block">
+          <div class="code-block-header">
+            <span class="code-lang">yaml</span>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="code-body">
+<span class="code-comment"># config/formations/precision-swarm.yaml</span>
+<span class="code-keyword">turbo_quant</span>:
+  enabled: <span class="code-string">true</span>
+  key_bits: <span class="code-number">3</span>
+  value_bits: <span class="code-number">3</span>
+  seed: <span class="code-number">42</span>
+  apply_to:
+    - <span class="code-string">architect</span>
+    - <span class="code-string">sapper</span>
+    - <span class="code-string">auditor</span>
+    - <span class="code-string">sapper_2</span>
+    - <span class="code-string">auditor_2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;">
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <div class="code-body">
+<span class="code-comment"># Full GH200 deploy with TurboQuant enabled</span>
+<span class="code-keyword">HEKATON_FORMATION</span>=precision-swarm <span class="code-keyword">HEKATON_TQ_BITS</span>=<span class="code-number">3</span> ./scripts/gh200-deploy.sh $GH200_IP
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:24px;justify-content:center;margin-top:40px;">
+      <a href="https://openreview.net/forum?id=tO3ASKZlok" target="_blank" rel="noopener noreferrer"
+         style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);text-decoration:none;font-size:13px;">
+        &#128196; Paper (ICLR 2026)
+      </a>
+      <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);text-decoration:none;font-size:13px;">
+        &#128279; Hekaton Repo
+      </a>
+      <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);text-decoration:none;font-size:13px;">
+        &#128196; Implementation Notes
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- -----------------------------------------------------------------------
+     SECTION 10 — FOOTER
+----------------------------------------------------------------------- -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-grid">
+
+      <!-- Column 1: Citation -->
+      <div>
+        <div class="footer-heading">Paper</div>
+        <div class="code-block" style="margin-bottom:16px;">
+          <div class="code-body" style="font-size:11px;line-height:1.8;">
+<span class="code-cls">@inproceedings</span>{zandieh2026turboquant,<br>
+&nbsp; title={TurboQuant: Online Vector<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Quantization with Near-optimal<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Distortion Rate},<br>
+&nbsp; author={Zandieh, Amir and Daliri,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Majid and Hadian, Ali and<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Mirrokni, Vahab},<br>
+&nbsp; booktitle={ICLR},<br>
+&nbsp; year={2026}<br>
+}
+          </div>
+        </div>
+        <a href="https://openreview.net/forum?id=tO3ASKZlok" target="_blank" rel="noopener noreferrer"
+           style="color:var(--info);font-size:13px;text-decoration:none;">
+          &#8599; OpenReview &rarr; tO3ASKZlok
+        </a>
+      </div>
+
+      <!-- Column 2: Wolfram Links -->
+      <div>
+        <div class="footer-heading">Explore the Math</div>
+        <div class="stack" style="gap:8px;">
+          <a class="wolfram-link" href="#" target="_blank">
+            <span class="wolfram-badge">WA</span>
+            Beta((d-1)/2, (d-1)/2) distribution
+          </a>
+          <a class="wolfram-link" href="#" target="_blank">
+            <span class="wolfram-badge">WA</span>
+            Lloyd-Max quantizer optimality
+          </a>
+          <a class="wolfram-link" href="#" target="_blank">
+            <span class="wolfram-badge">WA</span>
+            Johnson-Lindenstrauss lemma
+          </a>
+          <a class="wolfram-link" href="#" target="_blank">
+            <span class="wolfram-badge">WA</span>
+            Rate-distortion theory
+          </a>
+          <a class="wolfram-link" href="#" target="_blank">
+            <span class="wolfram-badge">WA</span>
+            Haar measure on O(d)
+          </a>
+        </div>
+        <p style="font-size:11px;color:var(--text-tertiary);margin-top:12px;line-height:1.6;">
+          Pre-filled Wolfram Alpha queries for every mathematical concept on this page.
+        </p>
+      </div>
+
+      <!-- Column 3: Built For -->
+      <div>
+        <div class="footer-heading">Built For</div>
+        <div class="hekaton-badge" style="margin-bottom:12px;">
+          <div class="hekaton-badge-dot"></div>
+          Hekaton Autonomous Dev Harness
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
+          Formation D &mdash; Precision Swarm<br>
+          NVIDIA GH200 &middot; 96GB &middot; 10 Models<br>
+          hekaton.herakles.dev<br>
+        </div>
+        <a href="https://hekaton.herakles.dev" style="color:var(--accent);font-size:13px;text-decoration:none;margin-top:8px;display:inline-block;">
+          Learn more about Hekaton &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>TurboQuant &mdash; Zandieh, Daliri, Hadian, Mirrokni &middot; ICLR 2026</span>
+      <span>Page by Hekaton &middot; hekaton.herakles.dev</span>
+      <span style="display:flex;gap:16px;">
+        <a href="#" style="color:var(--text-tertiary);text-decoration:none;">Data</a>
+        <a href="#" style="color:var(--text-tertiary);text-decoration:none;">Privacy</a>
+        <a href="#" style="color:var(--text-tertiary);text-decoration:none;">Code</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+# Formation A: "Precision Strike" — Role-matched specialists (Sprint 23)
+# 3 small models (~20GB total) replacing 3 large models (89.4GB)
+# Frees ~69GB HBM3e for swarm expansion in Formation B
+# Select via: HEKATON_FORMATION=precision-strike
+
+name: precision-strike
+version: "1.0.0"
+description: "Role-matched specialists: Phi-4 reasoning, Qwen-Coder-7B building, DeepSeek-R1 verification"
+
+topology: "architect->sapper->auditor->sapper(loop)"
+
+personas:
+  architect:
+    role: planner
+    config: "config/personas/architect-phi4.yaml"
+    position: entry
+    produces: [task_plan, success_criteria, project_decomposition]
+    consumes: [directive]
+  sapper:
+    role: builder
+    config: "config/personas/sapper-qwen7b.yaml"
+    position: middle
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+  auditor:
+    role: reviewer
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-flash"
+  trigger: complexity_threshold
+  threshold: 0.65
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.28  # 0.12 + 0.08 + 0.08 = 0.28 (vs 0.89 current)
+  estimated_vram_gb: 20     # ~10 + ~5 + ~5 (vs 89.4 current)
+  headroom_gb: 78           # Available for KV cache, swarm expansion, or experiments
+
+tags: [formation-a, small-models, adversarial, code-build]
+min_personas: 3
+max_personas: 3
+
+# Architect alternatives for A/B testing (Sprint 24):
+# - config: "config/personas/architect-qwen3-8b.yaml"  # Qwen3-8B (8B, ~6GB, official)

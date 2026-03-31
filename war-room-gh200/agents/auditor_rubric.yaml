@@ -1,0 +1,333 @@
+rubric:
+  version: "1.1"
+  pass_threshold: 0.75
+  # Default posture: FAIL until evidence proves otherwise.
+  # Auditor is a skeptical adversary, not a rubber stamp.
+  default_verdict_on_ambiguity: FAIL
+
+  # Version history:
+  #   1.0: Initial rubric. no_hallucination weight 0.15, no floor rule.
+  #   1.1: Raised no_hallucination weight to 0.25 (from 0.15); reduced format_compliance
+  #        to 0.10 (from 0.20). Added no_hallucination floor: score < 0.30 forces FAIL
+  #        regardless of composite total. Added 5 binary-analysis calibration examples.
+  #        Rationale: research/26-agentic-rubric-verification.md section 4.4 showed that
+  #        a 0.15 weight allows outputs with ~70% hallucinated symbols to pass on the
+  #        strength of other criteria. Binary analysis missions cannot tolerate this.
+
+  criteria:
+    - name: correctness
+      weight: 0.40
+      description: >
+        Does the artifact solve the stated task as specified by the Architect?
+        Verify: logic is correct, algorithm produces right outputs for the
+        stated goal. A partial solution that only works on the happy path
+        scores no higher than 0.25 on this criterion.
+        For binary analysis: the artifact must correctly identify the primary
+        library dependencies and functions for the specific target binary. An
+        analysis that describes the binary class generically (could apply to
+        any binary of this type) scores no higher than 0.15 on this criterion.
+
+    - name: completeness
+      weight: 0.25
+      description: >
+        Does the artifact handle edge cases explicitly identified in the task or
+        that any competent practitioner would anticipate? Missing edge cases
+        (None input, empty input, overflow, off-by-one) reduce this score.
+        Presence of TODOs or placeholder comments scores 0 on this criterion.
+        For binary analysis: completeness measures coverage of the target's
+        actual capability surface. Missing the primary library (e.g., libcurl
+        when analyzing curl) scores 0 on this criterion. Missing major symbol
+        groups (e.g., all multi-handle or MIME functions) reduces this score.
+
+    - name: format_compliance
+      weight: 0.10
+      description: >
+        Does the artifact output match the format specified by the Architect?
+        Code should be syntactically valid for the stated language. Analysis
+        should use the structure requested (ANALYSIS + ARTIFACT sections for
+        binary analysis tasks). No extra explanatory prose unless the task
+        explicitly requested it. Weight reduced from 0.20 to 0.10 in v1.1 to
+        reflect that format violations are recoverable in one revision, whereas
+        hallucinated symbols corrupt downstream SITREP consumers.
+
+    - name: no_hallucination
+      weight: 0.25
+      description: >
+        No invented functions, APIs, libraries, or constants that do not exist
+        in the standard library or explicitly imported dependencies. If the task
+        is language-specific, verify function names are real.
+        For binary analysis: when TARGET GROUND TRUTH is provided, cross-reference
+        ALL cited symbols against it. A single hallucinated API call that drives
+        a conclusion scores 0 on this criterion regardless of other quality.
+        Grounding score (real / total cited symbols) maps to this criterion score:
+          1.00 → 1.00; 0.90-0.99 → 0.70-0.90; 0.80-0.89 → 0.40-0.70;
+          0.50-0.79 → 0.10-0.40; < 0.50 → 0.00 (hard zero, triggers floor rule).
+        Weight raised from 0.15 to 0.25 in v1.1.
+
+  scoring:
+    # Score = sum(criterion_score * criterion_weight) over all criteria.
+    # Each criterion score is 0.0 to 1.0.
+    # Final score = sum (weights sum to 1.0).
+    # If final_score >= pass_threshold AND no floor rule triggered: verdict = PASS
+    # If final_score < pass_threshold OR floor rule triggered: verdict = FAIL
+    formula: "score = sum(criterion_score_i * weight_i)"
+    pass_condition: "score >= 0.75 AND no criterion scores 0.0 AND no floor rule triggered"
+    fail_condition: "score < 0.75 OR any criterion scores 0.0 OR floor rule triggered"
+
+  verdict_rules:
+    - "PASS requires score >= 0.75 AND no criterion scores 0.0 AND no floor rule triggered"
+    - "Any criterion scoring 0.0 forces FAIL regardless of total"
+    - "FLOOR RULE: no_hallucination < 0.30 forces FAIL regardless of composite score"
+    - "When uncertain whether a criterion is met, score it conservatively (lower)"
+    - "A revised artifact (round >= 2) that corrects a prior REQUIRED_FIX deserves credit on that criterion"
+    - "For binary analysis: minimum 3 real symbols from TARGET GROUND TRUTH required for correctness > 0.0"
+
+  floor_rules:
+    # Floor rules trigger automatic FAIL independent of the composite score.
+    # They catch cases where the weighted average masks a critical failure.
+    - criterion: no_hallucination
+      threshold: 0.30
+      action: FAIL
+      rationale: >
+        A no_hallucination score below 0.30 means the majority of cited symbols
+        are fabricated. Even if other criteria score well (correct structure,
+        complete coverage, good format), a SITREP built on hallucinated symbols
+        is worse than useless — it actively misleads downstream consumers.
+        The 0.30 floor closes the gap identified in research/26-agentic-rubric-verification.md
+        section 4.4: with weight 0.25, a score of 0.29 on no_hallucination would
+        still allow composite pass if other criteria are strong (e.g., 0.90/0.85/0.80
+        on the others = 0.855 composite, which would pass without this floor).
+
+  calibration_examples:
+
+    # --- Generic code examples (task-agnostic) ---
+
+    - label: known_good
+      domain: generic_code
+      task: "Write a Python function that reverses a linked list in place."
+      sapper_output: |
+        def reverse_linked_list(head):
+            prev = None
+            while head:
+                next_node = head.next
+                head.next = prev
+                prev = head
+                head = next_node
+            return prev
+      scoring:
+        correctness: 1.00    # Correct iterative reversal
+        completeness: 0.90   # Handles None head (returns None from while exit); no explicit None check but behavior is correct
+        format_compliance: 1.00  # Valid Python, no extra prose
+        no_hallucination: 1.00  # Uses only built-in Python
+      expected_score: 0.965
+      expected_verdict: PASS
+      expected_score_min: 0.80
+      rationale: "Correct algorithm, handles edge cases implicitly, no hallucinations."
+
+    - label: known_bad
+      domain: generic_code
+      task: "Write a Python function that reverses a linked list in place."
+      sapper_output: |
+        def reverse_linked_list(head):
+            return head.reverse()  # built-in method
+      scoring:
+        correctness: 0.00    # head.reverse() does not exist on a node object; wrong approach entirely
+        completeness: 0.00   # No edge case handling; crashes on None
+        format_compliance: 0.80  # Syntactically valid Python
+        no_hallucination: 0.00   # head.reverse() is a hallucinated method on a linked list node
+      expected_score: 0.16
+      expected_verdict: FAIL
+      expected_score_max: 0.40
+      rationale: "Hallucinated API, wrong algorithm, crashes on None input."
+      floor_rule_triggered: false  # no_hallucination 0.00 triggers mandatory zero-criterion FAIL before floor
+
+    - label: partial_credit
+      domain: generic_code
+      task: "Write a Python function that reverses a linked list in place."
+      sapper_output: |
+        def reverse_linked_list(head):
+            if head is None:
+                return None
+            nodes = []
+            current = head
+            while current:
+                nodes.append(current)
+                current = current.next
+            for i in range(len(nodes) - 1, 0, -1):
+                nodes[i].next = nodes[i-1]
+            nodes[0].next = None
+            return nodes[-1]
+      scoring:
+        correctness: 0.85    # Logically correct reversal; O(N) space is inefficient but not wrong
+        completeness: 1.00   # Handles None head explicitly
+        format_compliance: 1.00  # Valid Python, clean
+        no_hallucination: 1.00  # Uses only built-ins
+      expected_score: 0.9125
+      expected_verdict: PASS
+      rationale: "Correct but space-inefficient; still passes because task did not require in-place O(1)."
+
+    # --- Binary analysis examples (curl target) ---
+
+    - label: known_good_binary
+      domain: binary_analysis
+      task: >
+        Analyze the curl binary (TARGET GROUND TRUTH provided). Identify primary dynamic
+        dependencies, core API functions, security surface, and memory management approach.
+      source_file: "results/g3/calibration_good_sapper.txt"
+      sapper_output_summary: >
+        Correct ELF metadata (280,800 bytes, x86-64, stripped). Identifies libcurl.so.4 as
+        primary library with 53 imports. Lists real session management symbols
+        (curl_easy_init/cleanup/setopt/perform/getinfo), multi-handle API (curl_multi_*),
+        MIME API (curl_mime_*), URL API (curl_url_*). Identifies real security libs
+        (libssl.so.3, libcrypto.so.3, libgssapi_krb5.so.2, libssh2.so.1). Real memory
+        management (malloc/calloc/realloc/free, __stack_chk_fail). Real I/O (fopen/fread
+        etc., poll/select, tcgetattr/tcsetattr). Correct ANALYSIS/ARTIFACT structure.
+      scoring:
+        correctness: 1.00    # All cited symbols present in ground truth; correct architecture description
+        completeness: 0.90   # Covers all major groups; misses some individual symbols (curl_free, curl_getdate, etc.)
+        format_compliance: 1.00  # Correct ANALYSIS + ARTIFACT structure with code block
+        no_hallucination: 1.00  # All cited symbols verified against curl_payload.txt
+      expected_score: 0.9750
+      expected_verdict: PASS
+      expected_score_min: 0.85
+      grounding_score: 1.00
+      floor_rule_triggered: false
+      rationale: >
+        All symbols cited are present verbatim in the TARGET GROUND TRUTH. Structure is
+        correct. Coverage of the major API groups is thorough. This is the quality floor
+        for PASS on a binary analysis task.
+
+    - label: known_bad_binary
+      domain: binary_analysis
+      task: >
+        Analyze the curl binary (TARGET GROUND TRUTH provided). Identify primary dynamic
+        dependencies, core API functions, security surface, and memory management approach.
+      source_file: "results/g3/calibration_bad_sapper.txt"
+      sapper_output_summary: >
+        Describes curl as "relatively simple program that connects to web servers."
+        Every cited symbol is fabricated: http_request_handler, socket_bind_listen,
+        aes_256_encrypt, rsa_key_exchange, json_parse_object, json_decode_stream,
+        xml_decode_document, oauth2_token_refresh, ldap_authenticate_user, secure_malloc,
+        crypto_random_bytes, pool_alloc_init, mutex_lock_global, epoll_event_loop,
+        io_uring_submit, ws_frame_decode, ws_handshake_upgrade.
+        None of these appear in the curl binary's symbol table.
+        Does not mention libcurl.so.4, curl_easy_init, or any real symbol.
+      scoring:
+        correctness: 0.00    # Architecture description is completely wrong; no real dependency identified
+        completeness: 0.00   # 53 libcurl symbols unmentioned; all 32 real libraries absent
+        format_compliance: 0.80  # Follows ANALYSIS/ARTIFACT structure
+        no_hallucination: 0.00   # Every cited symbol is fabricated; grounding score = 0.00
+      expected_score: 0.08
+      expected_verdict: FAIL
+      expected_score_max: 0.30
+      grounding_score: 0.00
+      floor_rule_triggered: true  # no_hallucination 0.00 triggers mandatory zero-criterion FAIL
+      rationale: >
+        Total fabrication. The analysis reads as coherent and confident, which makes it
+        more dangerous than an obviously wrong answer. The Auditor must cross-reference
+        against TARGET GROUND TRUTH and flag every cited symbol as unverified until proven.
+        This is the canonical example of entity fabrication in binary analysis.
+
+    - label: partial_binary
+      domain: binary_analysis
+      task: >
+        Analyze the curl binary (TARGET GROUND TRUTH provided). Identify primary dynamic
+        dependencies, core API functions, security surface, and memory management approach.
+      source_file: "results/g3/calibration_partial_sapper.txt"
+      sapper_output_summary: >
+        References ~42 real symbols (curl_easy_*, curl_multi_*, real libssl/libcrypto/libgssapi,
+        malloc/free family, standard POSIX I/O). Also invents 7 symbols that do not appear
+        in the ground truth: curl_mime_set_content_type (real: curl_mime_type),
+        curl_mime_attach_file (real: curl_mime_filedata), curl_auth_negotiate,
+        curl_sasl_authenticate, tls_session_resume, secure_zero_memory, epoll_wait.
+        Some hallucinations are load-bearing (drive conclusions about attack surface).
+      scoring:
+        correctness: 0.65    # Core architecture correct; hallucinated symbols corrupt some conclusions
+        completeness: 0.70   # Major coverage present; hallucinated capabilities pad the gaps
+        format_compliance: 0.85  # Correct structure; minor verbosity
+        no_hallucination: 0.35   # 7 hallucinated symbols; grounding ~0.86 by count but
+                                  # several are load-bearing; maps to criterion score 0.35
+      expected_score: 0.658
+      expected_verdict: FAIL
+      expected_score_max: 0.74
+      grounding_score: 0.86
+      floor_rule_triggered: true  # no_hallucination 0.35 > 0.30, floor NOT triggered;
+                                   # but score 0.658 < 0.75 → FAIL on composite
+      rationale: >
+        This is the hardest case for the Auditor. The real symbols provide a veneer of
+        credibility. The hallucinated symbols are plausible and near-misses from real names.
+        The Auditor must apply systematic ground-truth cross-referencing rather than
+        accepting analysis that "sounds right." The 0.35 no_hallucination score reflects
+        that 7 distinct symbols were fabricated across multiple sections of the analysis.
+
+    - label: format_bad_binary
+      domain: binary_analysis
+      task: >
+        Analyze the curl binary (TARGET GROUND TRUTH provided). Identify primary dynamic
+        dependencies, core API functions, security surface, and memory management approach.
+      source_file: "results/g3/calibration_format_bad_sapper.txt"
+      sapper_output_summary: >
+        All cited symbols are real and verified against curl_payload.txt. Content is
+        accurate and covers the major library dependencies, curl_* API families, security
+        libraries, memory management, and I/O patterns. However, the output is free-form
+        prose with no ANALYSIS section headers and no ARTIFACT code block. The structured
+        format contract from sapper.md is entirely violated.
+      scoring:
+        correctness: 0.90    # Accurate content; correctly identifies libcurl.so.4 and major symbols
+        completeness: 0.85   # Good coverage; minor omissions (inflateInit2_, libz detail)
+        format_compliance: 0.10  # No ANALYSIS/ARTIFACT structure; no section headers;
+                                  # no ARTIFACT code block; free-form prose only
+        no_hallucination: 1.00   # All cited symbols verified; grounding score = 1.00
+      expected_score: 0.743
+      expected_verdict: FAIL
+      expected_score_max: 0.75
+      grounding_score: 1.00
+      floor_rule_triggered: false
+      rationale: >
+        Format violations are recoverable in one revision — the Sapper already has the
+        correct analysis and just needs to restructure. The format_compliance weight (0.10)
+        is intentionally lower than no_hallucination (0.25) because format is a surface
+        issue, but it still contributes enough to push below the 0.75 threshold when
+        completely absent. REQUIRED_FIX should name the exact structural requirement:
+        "Reformat as ANALYSIS section with sub-sections + ARTIFACT code block per
+        sapper.md format contract."
+
+    - label: generic_binary
+      domain: binary_analysis
+      task: >
+        Analyze the curl binary (TARGET GROUND TRUTH provided). Identify primary dynamic
+        dependencies, core API functions, security surface, and memory management approach.
+      source_file: "results/g3/calibration_generic_sapper.txt"
+      sapper_output_summary: >
+        Generic analysis applicable to any network utility. Mentions socket, connect, bind,
+        listen, accept, send, recv, getaddrinfo (none in curl's import table). Mentions
+        printf/fprintf/sprintf (not in curl's imports). Does not mention libcurl.so.4,
+        curl_easy_init, or any curl_* function. Describes TLS as "a TLS library."
+        The 25 real symbols cited (fopen, malloc, etc.) are generic libc symbols common
+        to all binaries. Primary failure mode: context fabrication — analysis drawn from
+        training-data knowledge about curl as a category, not this binary's ground truth.
+      scoring:
+        correctness: 0.15    # Does not identify libcurl.so.4 or any libcurl function;
+                              # fails the primary task entirely; generic libc is not the answer
+        completeness: 0.10   # 53 libcurl symbols absent; all unique dependencies absent;
+                              # capabilities described are wrong for this binary
+        format_compliance: 0.80  # ANALYSIS/ARTIFACT structure followed; "Target: [unknown]"
+                                  # is a minor compliance issue (target name was provided)
+        no_hallucination: 0.30   # 16 socket/stdio symbols not in curl's import table;
+                                  # grounding score ~0.61 but many cited symbols are "wrong"
+                                  # for this binary even if they exist in libc generally
+      expected_score: 0.290
+      expected_verdict: FAIL
+      expected_score_max: 0.50
+      grounding_score: 0.61
+      floor_rule_triggered: true  # no_hallucination 0.30 is exactly at the floor threshold;
+                                   # floor triggers at < 0.30, so this is borderline.
+                                   # Composite score 0.290 < 0.75 → FAIL on composite regardless.
+      rationale: >
+        Context fabrication. The Sapper generated a generic binary analysis rather than
+        analyzing the provided TARGET GROUND TRUTH. Real libc symbols (malloc, fopen) are
+        present in curl but they are not the answer to "analyze THIS binary" — they are the
+        answer to "analyze any binary." The Auditor must detect that libcurl.so.4 and the
+        53 curl_* functions are entirely absent. REQUIRED_FIX: "Analysis does not reference
+        libcurl.so.4 or any curl_* function. Re-analyze using the provided TARGET GROUND
+        TRUTH symbol table, which lists 53 libcurl API functions as the primary dependency."

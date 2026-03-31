@@ -1,0 +1,30 @@
+# Scribe persona — API-only (Sprint 18, 2026-03-23).
+# Moved from local Qwen2.5-7B to Gemini 2.5 Flash via LiteLLM API.
+# Zero HBM3e usage. Better SITREP quality than local 7B.
+# Called by asyncio referee after debate loop completes.
+
+name: scribe
+role: recorder
+status: API-ONLY
+description: "API-only — calls Gemini 2.5 Flash to compile SITREP from debate transcript and compress context"
+model:
+  primary: "gemini/gemini-2.5-flash"
+  fallback: null
+  quantization: null
+  max_tokens: 1024
+  temperature: 0.2
+  max_model_len: null
+scope:
+  produces: ["sitrep", "summary", "context_compression"]
+  cannot_produce: ["code", "verdict"]
+zmq:
+  receives_from: ["monitor_bus"]
+  sends_to: ["orchestrator"]
+  socket_type: "SUB"
+vllm:
+  port: null
+  gpu_memory_utilization: 0.0
+  served_model_name: null
+  enforce_eager: null
+  dtype: null
+prompt_file: "war-room-gh200/agents/scribe.md"

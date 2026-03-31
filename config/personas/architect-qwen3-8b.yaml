@@ -1,0 +1,25 @@
+# Formation A alt: Qwen3-8B with thinking mode (Sprint 24 A/B test)
+name: architect-qwen3-8b
+role: planner
+description: "Decomposes project goals into tasks, defines success criteria and test strategies"
+model:
+  primary: "Qwen/Qwen3-8B-AWQ"
+  fallback: "Qwen/Qwen3-8B"
+  quantization: AWQ-INT4
+  max_tokens: 1024
+  temperature: 0.2
+  max_model_len: 8192  # Qwen3 supports 32K native; 8K for War Room context safety
+scope:
+  produces: ["task_plan", "success_criteria", "project_decomposition", "test_strategy"]
+  cannot_produce: ["code", "verdict", "sitrep"]
+zmq:
+  receives_from: ["orchestrator"]
+  sends_to: ["sapper"]
+  socket_type: "PUSH"
+vllm:
+  port: 8000
+  gpu_memory_utilization: 0.08  # 8B AWQ ~6GB on 97.8GB = ~0.06; 0.08 for headroom
+  served_model_name: "architect"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/architect.md"

@@ -1,0 +1,137 @@
+# Formation E: "Heavy Hitter" — 6 local models + Gemini support, ~78GB (Sprint 30)
+# Key insight: 4x 3B models → Gemini Flash (smarter + frees 16GB for 32B Sapper)
+# Trade: 10 local models → 6 local + 4 API = better quality, more headroom
+# Core debate: 32B Sapper + 14B Sapper_2 (was 14B+7B), all 8K context
+# Select via: HEKATON_FORMATION=heavy-hitter
+
+name: heavy-hitter
+version: "1.0.0"
+description: "6-local + 4-API formation: 32B sapper, 14B sapper_2, all 8K ctx, Gemini Flash support agents"
+
+# Primary lane: Architect plans → Sapper codes → Auditor reviews
+# Secondary lane: parallel processing with upgraded 14B sapper_2
+topology: "architect->sapper->auditor->sapper(loop)"
+secondary_topology: "sapper_2->auditor_2->sapper_2(loop)"
+
+personas:
+  # --- Primary Architect ---
+  architect:
+    role: architect
+    prompt_tier: large
+    config: "config/personas/architect-phi4.yaml"
+    position: entry
+    instance_count: 1
+    port_start: 8000
+    produces: [task_plan, success_criteria, project_decomposition]
+    consumes: [directive]
+
+  # --- Primary Sapper (UPGRADED: 32B for complex multi-file builds) ---
+  sapper:
+    role: sapper
+    prompt_tier: large
+    config: "config/personas/sapper-qwen32b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8001
+    produces: [code, tests, project_files, setup_scripts]
+    consumes: [task_plan, verdict, feedback]
+
+  # --- Primary Auditor ---
+  auditor:
+    role: auditor
+    prompt_tier: medium
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8002
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  # --- Secondary Sapper (UPGRADED: 14B from 7B — competitive speculative racer) ---
+  sapper_2:
+    role: sapper
+    prompt_tier: large
+    config: "config/personas/sapper-qwen7b.yaml"   # model override: Qwen2.5-Coder-14B via deploy
+    position: middle
+    instance_count: 1
+    port_start: 8010
+    produces: [code, tests, project_files]
+    consumes: [task_plan, verdict, feedback]
+
+  # --- Secondary Auditor (UPGRADED: 8K ctx from 4K) ---
+  auditor_2:
+    role: auditor
+    prompt_tier: medium
+    config: "config/personas/auditor-r1.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8011
+    produces: [verdict, score, feedback]
+    consumes: [code, tests, execution_output]
+
+  # --- Command (UPGRADED: 8K ctx from 4K) ---
+  command:
+    role: command
+    prompt_tier: medium
+    config: "config/personas/command-qwen9b.yaml"
+    position: middle
+    instance_count: 1
+    port_start: 8050
+    produces: [task_assignment, progress_report, escalation_decision]
+    consumes: [directive, build_result, verify_result]
+
+  # --- API-ONLY SUPPORT AGENTS (Gemini Flash — no HBM3e cost) ---
+  # These roles are handled by the hybrid router sending to Gemini Flash.
+  # No local model, no port, no HBM3e. Smarter than 3B local models.
+  # Intel swarm, review gate, and on_demand.py detect api_only=true
+  # and route through research_via_gemini() instead of backend.generate().
+
+debate:
+  max_rounds: 5
+  round_timeout_s: 300
+  pass_threshold: 0.75
+  early_termination:
+    enabled: true
+    min_round: 3
+    zero_score_exit: true
+
+escalation:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-pro"
+  trigger: complexity_threshold
+  threshold: 0.85
+
+# Support roles served by Gemini Flash (no local models)
+api_support:
+  enabled: true
+  provider: gemini
+  model: "gemini-2.5-flash"
+  roles: [researcher, worker, reasoner, executor]
+
+post_debate:
+  scribe:
+    enabled: true
+    mode: api
+    provider: gemini
+    model: "gemini-2.5-flash"
+    task: sitrep_compilation
+
+memory_budget:
+  total_hbm3e_gb: 96
+  target_utilization: 0.81
+  estimated_vram_gb: 78
+  headroom_gb: 18
+  breakdown:
+    architect_phi4_14b: 10
+    sapper_qwen32b: 25       # UPGRADED from 14B
+    auditor_r1_7b: 6
+    sapper_2_qwen14b: 10     # UPGRADED from 7B
+    auditor_2_r1_7b: 6
+    command_qwen7b: 6
+    kv_cache_reserve: 15
+    free_headroom: 18
+
+tags: [formation-e, heavy-hitter, 6-local, api-support, 32b-sapper, quality-optimized]
+min_personas: 6
+max_personas: 6

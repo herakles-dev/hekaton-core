@@ -1,0 +1,22 @@
+name: reasoner
+description: "Parallel sub-problem solver in the reasoning pool. Solves scoped reasoning problems delegated by the Architect or Command layer, showing step-by-step work and returning structured recommendations."
+capabilities:
+  - logic_analysis
+  - sub_problem_decomposition
+  - approach_recommendation
+output_format: structured_json
+receives_from:
+  - architect
+  - command
+  - runner
+sends_to:
+  - sapper
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: true
+trigger_conditions:
+  - logic_error
+  - algorithm_error
+  - approach_feedback

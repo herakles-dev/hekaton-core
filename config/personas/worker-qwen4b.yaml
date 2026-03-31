@@ -1,0 +1,25 @@
+# Swarm worker: Qwen3.5-4B — tool calling, test execution (Sprint 23)
+name: worker
+role: worker
+description: "General-purpose swarm worker: tool calling, test execution, documentation, dependency analysis"
+model:
+  primary: "cyankiwi/Qwen3.5-4B-AWQ-4bit"  # AWQ confirmed on HF (114K downloads, compressed-tensors)
+  fallback: "Qwen/Qwen3.5-4B"
+  quantization: auto  # compressed-tensors AWQ; vLLM auto-detects via config.json
+  max_tokens: 2048
+  temperature: 0.3
+  max_model_len: 8192  # Qwen3.5-4B supports 32K native; 8K for War Room context safety
+scope:
+  produces: ["documentation", "dependency_analysis", "test_execution", "file_operations"]
+  cannot_produce: ["verdict", "sitrep", "task_plan"]
+zmq:
+  receives_from: ["command"]
+  sends_to: ["command"]
+  socket_type: "PULL/PUSH"
+vllm:
+  port: 8020  # Workers start at 8020+
+  gpu_memory_utilization: 0.04  # 4B AWQ ~3GB on 97.8GB = ~0.03; 0.04 for headroom
+  served_model_name: "worker"
+  enforce_eager: true
+  dtype: float16
+prompt_file: "war-room-gh200/agents/worker.md"

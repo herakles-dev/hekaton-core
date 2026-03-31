@@ -1,0 +1,13 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir \
+    pytest pytest-asyncio \
+    flask fastapi uvicorn httpx \
+    requests pydantic \
+    aiohttp websockets \
+    sqlalchemy click rich \
+    beautifulsoup4 \
+    PyJWT bcrypt passlib python-dotenv \
+    marshmallow celery redis pillow \
+    jinja2 werkzeug itsdangerous \
+    flask-sqlalchemy alembic flask-cors flask-login flask-wtf peewee
+WORKDIR /workspace

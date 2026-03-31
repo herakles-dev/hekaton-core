@@ -1,0 +1,22 @@
+name: executor
+description: "Tool-calling agent that runs tests, checks files, and validates outputs. The bridge between debate reasoning and real-world execution results. Reports exactly what happened with no fabrication."
+capabilities:
+  - test_analysis
+  - error_diagnosis
+  - command_suggestion
+output_format: structured_json
+receives_from:
+  - sapper
+  - runner
+sends_to:
+  - sapper
+  - auditor
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: true
+trigger_conditions:
+  - unclear_test_failure
+  - sandbox_error
+  - exit_code_nonzero

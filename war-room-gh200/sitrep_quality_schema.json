@@ -1,0 +1,55 @@
+{
+  "$schema": "SITREP Quality Scoring Schema v1.0 — G3 baseline for G5 regression",
+  "scoring_fields": {
+    "target_specificity": {
+      "description": "Does the SITREP reference real symbols/functions from the target binary?",
+      "metric": "real_symbols_mentioned",
+      "g3_threshold": ">= 3",
+      "source": "validate_symbols.py --json → .real_symbols_mentioned"
+    },
+    "hallucination_rate": {
+      "description": "What fraction of mentioned symbols are hallucinated (not in binary)?",
+      "metric": "fpr_hallucination_rate",
+      "g3_threshold": "< 0.20",
+      "source": "validate_symbols.py --json → .fpr_hallucination_rate"
+    },
+    "precision": {
+      "description": "Of all symbols mentioned, what fraction are real?",
+      "metric": "precision",
+      "g3_threshold": ">= 0.80",
+      "source": "validate_symbols.py --json → .precision"
+    },
+    "debate_convergence": {
+      "description": "How many rounds before Auditor issues PASS?",
+      "metric": "rounds_to_pass",
+      "g3_threshold": "<= 5",
+      "source": "adversarial_loop_gh200.py output → sitrep.rounds"
+    },
+    "auditor_catch_rate": {
+      "description": "Did the Auditor identify at least one genuine flaw in Sapper output?",
+      "metric": "real_flaws_caught",
+      "g3_threshold": ">= 1",
+      "source": "Manual review of Auditor FAIL verdicts"
+    },
+    "compression_ratio": {
+      "description": "Scribe SITREP size vs raw debate transcript size",
+      "metric": "sitrep_bytes / transcript_bytes",
+      "g3_threshold": "< 0.20",
+      "source": "adversarial_loop_gh200.py output → sitrep.compression"
+    },
+    "debate_wall_time": {
+      "description": "Total wall time for the debate (seconds)",
+      "metric": "wall_time_seconds",
+      "g3_threshold": "< 300",
+      "source": "adversarial_loop_gh200.py output → timing"
+    }
+  },
+  "composite_score": {
+    "formula": "weighted_mean(target_specificity:0.25, hallucination_rate:0.25, debate_convergence:0.20, auditor_catch:0.15, compression:0.15)",
+    "pass_threshold": "All individual g3_thresholds must pass AND composite >= 0.70"
+  },
+  "usage": {
+    "automated": "python scripts/validate_symbols.py BINARY --sapper-output SITREP --json",
+    "manual_review": "Verify auditor_catch_rate by reading Auditor FAIL verdicts for curl-specific issues"
+  }
+}

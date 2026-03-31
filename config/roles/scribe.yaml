@@ -1,0 +1,17 @@
+name: scribe
+description: "Intelligence compiler at end of every debate loop. Monitors the complete debate transcript and compresses it into an encrypted JSON SITREP for transmission back to C2. API-only — no local model."
+capabilities:
+  - sitrep_compilation
+  - json_serialization
+  - mission_summary
+output_format: structured_json
+receives_from:
+  - auditor
+sends_to:
+  - storage
+prompt_tiers:
+  - small
+  - medium
+  - large
+on_demand: false
+trigger_conditions: []
