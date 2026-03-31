@@ -254,7 +254,7 @@ cd $PROJECT_ROOT
 git add results/sprint31/ && git commit -m "Sprint 31: [RESULTS SUMMARY]"
 
 # 5. Update memory
-# Save key findings to ~/.claude/projects/-home-hercules-hekaton/memory/
+# Save key findings to your project notes
 ```
 
 ---

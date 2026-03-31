@@ -50,7 +50,7 @@ for k,v in json.load(sys.stdin).get('data',{}).items():
             RESULT=$(curl -s -u "$LAMBDA_API_KEY:" \
               -X POST "https://cloud.lambdalabs.com/api/v1/instance-operations/launch" \
               -H "Content-Type: application/json" \
-              -d "{\"region_name\":\"$REGION\",\"instance_type_name\":\"gpu_1x_gh200\",\"ssh_key_names\":[\"your-ssh-key\"],\"name\":\"hekaton-gh200\"}")
+              -d "{\"region_name\":\"$REGION\",\"instance_type_name\":\"gpu_1x_gh200\",\"ssh_key_names\":[\"${SSH_KEY_NAME:?Set SSH_KEY_NAME in .env}\"],\"name\":\"hekaton-gh200\"}")
             log "Lambda result: $RESULT"
             ID=$(echo "$RESULT" | python3 -c "import json,sys; ids=json.load(sys.stdin).get('data',{}).get('instance_ids',[]); print(ids[0] if ids else 'FAILED')" 2>/dev/null)
             if [ "$ID" != "FAILED" ] && [ -n "$ID" ]; then

@@ -33,7 +33,7 @@ MODELS = [
         # Standard name; also check the Hercules-specific alias used in
         # .env file (ANTHROPIC_API_KEY).
         "env_key": "ANTHROPIC_API_KEY",
-        "env_key_aliases": ["CLAUDE_AHK_ANTHROPIC_API_KEY"],
+        "env_key_aliases": [],
         "description": "Anthropic Claude Haiku (budget)",
     },
     {
