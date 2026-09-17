@@ -1,5 +1,7 @@
 # Hekaton Core
 
+> **Archived: frozen snapshot as of 2026-03-31.** The project has since evolved (TypeScript packages, MCP servers, autonomy systems). This repository is read-only and will not receive further updates.
+
 **Autonomous 10-LLM development harness for NVIDIA GH200.**
 ZeroMQ debate orchestration, 6-tier memory, hybrid routing, self-improving prompts.
 
@@ -19,9 +21,9 @@ Hekaton is an autonomous coding harness that coordinates 10 large language model
 
 You give Hekaton a goal. A Planning Swarm of agents first researches the problem and debates an approach. An Architect then generates a plan. Sapper agents build the implementation across parallel debate rounds while an Auditor reviews each output against a structured rubric. The cycle loops until the code passes or a kill switch triggers. Every artifact that leaves the system has been adversarially reviewed.
 
-The system runs 6 local open-source models (Qwen2.5, DeepSeek-Coder, Phi-4) via vLLM on GH200 unified memory, with 4 Gemini API roles (researcher, reasoner, worker, executor) for tasks that benefit from external knowledge. A hybrid LiteLLM router decides at request time whether to route to local inference or the API, achieving 98.9% API cost savings in production.
+Local open-source models (Qwen2.5, DeepSeek-Coder, Phi-4) run via vLLM on GH200 unified memory alongside Gemini API roles (researcher, reasoner, worker, executor) for tasks that benefit from external knowledge — the exact mix varies by formation (see the table below); the flagship `heavy-hitter-tq` formation ran 6 local + 4 API. A hybrid LiteLLM router decides at request time whether to route to local inference or the API, achieving 98.9% API cost savings in production on that formation.
 
-Every design decision in Hekaton is empirically validated. The A/B testing story is intentional: in Sprint 30 we ran four candidate features on real GH200 hardware. Only one survived (Planning Swarm). The other three were cut. That rigor is what makes the results reliable.
+Every design decision in this snapshot was empirically validated before merge. The A/B testing story is intentional: in Sprint 30 we ran four candidate features on real GH200 hardware. Only one survived (Planning Swarm). The other three were cut. That rigor is what made the results in this snapshot reliable.
 
 ---
 
